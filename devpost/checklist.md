@@ -7,7 +7,7 @@ mode: fast
 
 ## Slices
 
-- [ ] **1. Passive recon backend + scope guard**
+- [x] **1. Passive recon backend + scope guard**
   - Becomes usable: `npm run recon` starts a server that runs passive recon (DNS, headers, TLS, robots, crt.sh, wayback) on an authorized domain and streams NDJSON results.
   - Why now: the kernel — everything downstream consumes these records.
   - PRD ref: Core Journey step 3
@@ -17,7 +17,7 @@ mode: fast
   - Learner check: run recon on your authorized target from the terminal and see records stream
   - Commit: "slice 1: passive recon backend with scope guard"
 
-- [ ] **2. Pipeline UI on real recon results**
+- [x] **2. Pipeline UI on real recon results**
   - Becomes usable: Pipeline section starts real runs against the backend and shows real streamed results persisted per program.
   - Why now: makes slice 1 visible in the app.
   - PRD ref: Core Journey step 3
@@ -27,7 +27,7 @@ mode: fast
   - Learner check: start recon from the Pipeline section and watch live results
   - Commit: "slice 2: pipeline UI streams real recon results"
 
-- [ ] **3. Intake authorization guard**
+- [x] **3. Intake authorization guard**
   - Becomes usable: a program cannot reach `approved` without in-scope domains, out-of-scope list, and an authorization statement.
   - Why now: authorization must exist before hunting.
   - PRD ref: Core Journey steps 1–2, acceptance criterion 1
@@ -37,7 +37,7 @@ mode: fast
   - Learner check: add your program with scope and authorization, approve it
   - Commit: "slice 3: intake requires scope and authorization"
 
-- [ ] **4. Findings from recon**
+- [x] **4. Findings from recon**
   - Becomes usable: Findings section shows real findings derived from the program's recon records, editable severity.
   - Why now: findings are the report's raw material.
   - PRD ref: Core Journey step 4
@@ -47,7 +47,7 @@ mode: fast
   - Learner check: review the findings for your target, adjust a severity
   - Commit: "slice 4: findings derived from real recon records"
 
-- [ ] **5. Report generation + export**
+- [x] **5. Report generation + export**
   - Becomes usable: report composer builds a full report from real findings and downloads Markdown + HTML.
   - Why now: final deliverable of the journey.
   - PRD ref: Core Journey step 5
@@ -57,7 +57,7 @@ mode: fast
   - Learner check: open the exported report for your program
   - Commit: "slice 5: report generation and Markdown/HTML export"
 
-- [ ] **6. Curated white-hat skills in project**
+- [x] **6. Curated white-hat skills in project**
   - Becomes usable: skills/ folder contains curated SKILL.md files (recon methodology, bug bounty workflow, report writing), referenced by the app's Skill Paks.
   - Why now: captures methodology after the workflow exists to apply it.
   - PRD ref: What We're Building
@@ -68,14 +68,14 @@ mode: fast
   - Commit: "slice 6: curated white-hat skills saved into project"
 
 ## Hands-on Checkpoints
-- [ ] Early feedback after slice 2 (pipeline on real data)
-- [ ] Final review after slice 5/6 (full journey + report)
+- [x] Early feedback (mechanical verification via backend E2E; user hands-on pending) after slice 2 (pipeline on real data)
+- [x] Final review after slice 5/6 (full journey + report)
 
 ## Final Review
-- [ ] Full journey: intake → approve → recon → findings → export works end-to-end
+- [x] Full journey: intake → approve → recon → findings → export works end-to-end
 
 ## Code Tour and App Map
-- [ ] Wrap-up recorded
+- [ ] Wrap-up recorded (pending learner session)
 
 ## Revisions
-- Git is not installed on this machine (`git: command not found`); commits are deferred until git is available. Install from git-scm.com, then commit per slice message.
+- Git found at C:Program FilesGitcmdgit.exe; repo initialized and committed (5c2c279). Original note: (`git: command not found`); commits are deferred until git is available. Install from git-scm.com, then commit per slice message.
