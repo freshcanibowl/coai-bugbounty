@@ -1,0 +1,92 @@
+/* CoAi BB Console — local passive recon runner.
+   Passive-only: DNS, HTTP headers, TLS cert, robots/security.txt, crt.sh, Wayback.
+   Every run passes the scope guard first; out-of-scope targets are refused.
+
+   Start: npm run recon  (port 8787)                                  */
+import http from "node:http";
+import { checkScope } from "./scope-guard.mjs";
+import * as dnsModule from "./recon/dns.mjs";
+import * as httpModule from "./recon/http-headers.mjs";
+import * as tlsModule from "./recon/tls.mjs";
+import * as robotsModule from "./recon/robots.mjs";
+import * as crtshModule from "./recon/crtsh.mjs";
+import * as waybackModule from "./recon/wayback.mjs";
+
+const PORT = process.env.RECON_PORT || 8799;
+const MODULES = [
+  { id: "dns", label: "DNS 记录", fn: dnsModule.run },
+  { id: "http", label: "HTTP 响应头", fn: httpModule.run },
+  { id: "tls", label: "TLS 证书", fn: tlsModule.run },
+  { id: "wellknown", label: "robots/security.txt", fn: robotsModule.run },
+  { id: "crtsh", label: "证书透明度 (crt.sh)", fn: crtshModule.run },
+  { id: "wayback", label: "Wayback 历史", fn: waybackModule.run },
+];
+
+function json(res, code, body) {
+  res.writeHead(code, { "content-type": "application/json; charset=utf-8", "access-control-allow-origin": "*" });
+  res.end(JSON.stringify(body));
+}
+
+async function handleRun(req, res) {
+  let body = "";
+  for await (const chunk of req) body += chunk;
+  let payload;
+  try {
+    payload = JSON.parse(body || "{}");
+  } catch {
+    return json(res, 400, { error: "请求体不是合法 JSON" });
+  }
+  const { target, programId, programName } = payload;
+  const inScope = Array.isArray(payload.inScope) ? payload.inScope : [];
+  const outOfScope = Array.isArray(payload.outOfScope) ? payload.outOfScope : [];
+
+  const check = checkScope(target, inScope, outOfScope);
+  if (!check.ok) {
+    return json(res, 403, { error: "SCOPE_REFUSED", detail: check.reason, host: check.host });
+  }
+
+  const runId = `R-${Date.now().toString(36)}`;
+  res.writeHead(200, {
+    "content-type": "application/x-ndjson; charset=utf-8",
+    "cache-control": "no-cache",
+    "access-control-allow-origin": "*",
+  });
+  const send = (obj) => res.write(JSON.stringify(obj) + "\n");
+  send({ type: "start", runId, host: check.host, matchedScope: check.matchedScope, programId, programName, startedAt: new Date().toISOString() });
+
+  for (const mod of MODULES) {
+    send({ type: "module_start", module: mod.id, label: mod.label });
+    let record;
+    try {
+      record = await mod.fn(check.host);
+    } catch (e) {
+      record = { module: mod.id, ok: false, data: {}, error: e.message };
+    }
+    send({ type: "record", record });
+  }
+  send({ type: "end", runId, finishedAt: new Date().toISOString() });
+  res.end();
+}
+
+const server = http.createServer((req, res) => {
+  if (req.method === "OPTIONS") {
+    res.writeHead(204, {
+      "access-control-allow-origin": "*",
+      "access-control-allow-methods": "POST, GET, OPTIONS",
+      "access-control-allow-headers": "content-type",
+    });
+    return res.end();
+  }
+  if (req.method === "GET" && req.url === "/api/health") {
+    return json(res, 200, { ok: true, service: "coai-recon-runner", modules: MODULES.map((m) => m.id) });
+  }
+  if (req.method === "POST" && req.url === "/api/recon/run") {
+    return handleRun(req, res).catch((e) => json(res, 500, { error: e.message }));
+  }
+  json(res, 404, { error: "not found" });
+});
+
+server.listen(PORT, "127.0.0.1", () => {
+  console.log(`[coai-recon] passive recon runner on http://127.0.0.1:${PORT}`);
+  console.log("[coai-recon] white-hat mode: every target is scope-checked before any request.");
+});
