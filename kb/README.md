@@ -19,5 +19,14 @@
 13. [`aws-pentest.md`](aws-pentest.md) — AWS 攻击面与审计工具箱(Prowler/ScoutSuite 等)
 14. [`rdp-security.md`](rdp-security.md) — RDP MitM 原理与防御清单
 15. [`ai-threat-landscape.md`](ai-threat-landscape.md) — AI 威胁面 2025 + 治理框架 + Agent 自适应威胁
+16. [`bug-bounty-scratch.md`](bug-bounty-scratch.md) — 程序选择/漏洞地图/方法论/工具分级
+17. [`black-hat-bash.md`](black-hat-bash.md) — Bash 脚本化侦察/扫描 + 可移植想法(diff 告警、Nuclei 模板)
+18. [`llm-assisted-security.md`](llm-assisted-security.md) — LLM 双面性 + 提示工程纪律 + 防幻觉规则
+
+## 收录说明
+- 《Bypasses for the most popular WAFs》为纯图片 PDF 无文字层,未收录(如需可另行 OCR)。
+- 《CCNA COMMANDS》为网络工程师认证命令表,与赏金工作流无直接关系,未收录。
+- 《Closing the Execution Gap》(EDR 硬件遥测检测无文件执行)偏防御工程,属防御方视角,
+  如需防御向知识可后续收录。
 
 引用方式:任何 Skill/组件引用知识时写 `kb/<file>#section`,不复制全文,避免内容漂移。
