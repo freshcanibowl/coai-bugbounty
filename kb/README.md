@@ -10,5 +10,9 @@
 4. [`vuln-gotchas.md`](vuln-gotchas.md) — 按漏洞类的最小证据要求 + 常见 N/A 误报 + 夸大陷阱
 5. [`recon-methodology.md`](recon-methodology.md) — 被动侦察方法论(对应本应用流水线 6 模块)
 6. [`compliance.md`](compliance.md) — 6 项合规预签与 PII 遮罩规范
+7. [`2fa-bypass.md`](2fa-bypass.md) — 2FA/OTP 绕过检查清单(逻辑/客户端/令牌生命周期/限速)
+8. [`api-security.md`](api-security.md) — OWASP API Top 10 + API 资产发现(与流水线对接)
+9. [`burp-suite.md`](burp-suite.md) — Burp Suite 用法与白帽使用守则
+10. [`ai-security.md`](ai-security.md) — AI/ML/LLM 系统安全与 AI 应用赏金面
 
 引用方式:任何 Skill/组件引用知识时写 `kb/<file>#section`,不复制全文,避免内容漂移。
