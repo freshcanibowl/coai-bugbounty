@@ -78,4 +78,5 @@ mode: fast
 - [ ] Wrap-up recorded (pending learner session)
 
 ## Revisions
+- 2026-11-24: 接入 YesWeHack claude-kit 方法论 — 新增 kb/ 知识库(6 文档)、YWH 报告页(报告键 RPT-…/附件引用/提交前预检 READY-NEEDS FIXES-DO NOT SUBMIT);修复 wayback 通配查询超时(改普通查询+重试)与 DNS ENODATA 崩溃缺陷;triage 增加损坏输入防护。
 - Git found at C:Program FilesGitcmdgit.exe; repo initialized and committed (5c2c279). Original note: (`git: command not found`); commits are deferred until git is available. Install from git-scm.com, then commit per slice message.

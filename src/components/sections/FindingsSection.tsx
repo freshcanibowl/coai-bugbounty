@@ -1,8 +1,9 @@
 import { useMemo, useState } from "react";
-import { Bug, CheckCircle2, Filter, GraduationCap, XCircle } from "lucide-react";
-import { usePrograms } from "../../data/programs";
+import { Bug, CheckCircle2, FileText, Filter, GraduationCap, KeyRound, XCircle } from "lucide-react";
+import { usePrograms, type BountyProgram } from "../../data/programs";
 import { useFindings, setFindingStatus } from "../../data/findings";
-import type { FindingStatus, Severity } from "../../types";
+import type { Finding, FindingStatus, Severity } from "../../types";
+import { YwhReportPage } from "./YwhReportPage";
 import {
   Card,
   EmptyState,
@@ -48,6 +49,7 @@ export function FindingsSection() {
   const activeId = programs.find((p) => p.id === programId)?.id ?? programs[0]?.id ?? "";
   const findings = useFindings(activeId);
   const [filter, setFilter] = useState<Filter>("all");
+  const [reportFinding, setReportFinding] = useState<{ f: Finding; p?: BountyProgram } | null>(null);
 
   const counts = useMemo(() => {
     const c = {} as Record<Severity, number>;
@@ -187,10 +189,29 @@ export function FindingsSection() {
                 {f.status !== "new" && f.status !== "triaged" && (
                   <span className="text-[10px] text-muted">{statusKeys[f.status]}</span>
                 )}
+                <button
+                  type="button"
+                  onClick={() =>
+                    setReportFinding({ f, p: programs.find((x) => x.id === activeId) })
+                  }
+                  className="inline-flex items-center gap-1 rounded-sm border border-primary/40 bg-primary/10 px-2 py-1 text-[10px] font-semibold text-primary transition-all duration-150 ease-out hover:bg-primary/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring active:scale-[0.97]"
+                >
+                  <FileText className="size-3" aria-hidden />
+                  YWH 报告
+                </button>
               </div>
             </li>
           ))}
         </ul>
+      )}
+
+      {/* YWH 报告页(报告键 RPT-… / 附件引用 / 提交前预检) */}
+      {reportFinding && (
+        <YwhReportPage
+          finding={reportFinding.f}
+          program={reportFinding.p}
+          onClose={() => setReportFinding(null)}
+        />
       )}
 
       {/* AI 验证提示流:CodeBuddy Security Coach (Rookie/Veteran) */}

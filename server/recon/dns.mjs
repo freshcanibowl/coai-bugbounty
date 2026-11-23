@@ -14,7 +14,7 @@ export async function run(host) {
   ];
   for (const [type, p] of jobs) {
     try {
-      data[type] = await p;
+      data[type] = await Promise.resolve().then(() => p).catch(() => []);
     } catch {
       data[type] = [];
     }
