@@ -14,5 +14,10 @@
 8. [`api-security.md`](api-security.md) — OWASP API Top 10 + API 资产发现(与流水线对接)
 9. [`burp-suite.md`](burp-suite.md) — Burp Suite 用法与白帽使用守则
 10. [`ai-security.md`](ai-security.md) — AI/ML/LLM 系统安全与 AI 应用赏金面
+11. [`rest-api-hacking.md`](rest-api-hacking.md) — REST 端点结构侦察 + CRUD/方法映射 + Gateway 面
+12. [`web-hacking-basics.md`](web-hacking-basics.md) — 经典三层攻击面框架(服务器/应用/用户)
+13. [`aws-pentest.md`](aws-pentest.md) — AWS 攻击面与审计工具箱(Prowler/ScoutSuite 等)
+14. [`rdp-security.md`](rdp-security.md) — RDP MitM 原理与防御清单
+15. [`ai-threat-landscape.md`](ai-threat-landscape.md) — AI 威胁面 2025 + 治理框架 + Agent 自适应威胁
 
 引用方式:任何 Skill/组件引用知识时写 `kb/<file>#section`,不复制全文,避免内容漂移。
