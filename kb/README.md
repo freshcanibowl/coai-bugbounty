@@ -25,6 +25,9 @@
 19. [`file-upload.md`](file-upload.md) — 文件上传绕过清单 + 影响映射 + 报告标准
 20. [`edr-hardware-telemetry.md`](edr-hardware-telemetry.md) — EDR 检测演进(防御方视角)+ 最小影响验证原则
 21. [`crypto-trust-and-llm-eval.md`](crypto-trust-and-llm-eval.md) — 密码学信任侵蚀 + LLM 报告评估方法
+22. [`vuln-research-zero-day.md`](vuln-research-zero-day.md) — ⭐ 漏洞研究方法论(taint 分析/变体分析/fuzzing)
+23. [`llm2x-attacks.md`](llm2x-attacks.md) — LLM2X 攻击分类学(LLM 介导的传统漏洞)
+24. [`emerging-attack-surfaces.md`](emerging-attack-surfaces.md) — 防火墙误配置测量 + SANS 五大 + GenAI 提权实验
 
 ## 收录说明
 - 《Bypasses for the most popular WAFs》为纯图片 PDF 无文字层,未收录(如需可另行 OCR)。
@@ -35,5 +38,11 @@
   检测原理部分已由《Closing the Execution Gap》覆盖(kb/edr-hardware-telemetry.md),未收录。
 - 《Donut Malware Analysis》(161 页)为恶意软件样本分析教程(Remcos 加载器),
   属恶意软件分析方向而非赏金方向;如你明确要做防御分析工作可另行评估收录,默认未收录。
+- 《Hacking: The Art of Exploitation 2nd ed》(492 页)为底层 exploitation 教材
+  (内存破坏/shellcode/密码学 C 实现),属二进制漏洞研究方向,超出 web 赏金工作流;
+  如转向二进制研究可另行评估,未收录。
+- 《From Day Zero To Zero Day》与《From_Day_Zero_to_Zero_Day》为同一文件(MD5 相同),
+  收录一份。注:文件名有误导性 — 实际内容是 Eugene Lim《From Day Zero to Zero Day》
+  (漏洞研究方法论),非"零日攻击"类内容。
 
 引用方式:任何 Skill/组件引用知识时写 `kb/<file>#section`,不复制全文,避免内容漂移。
