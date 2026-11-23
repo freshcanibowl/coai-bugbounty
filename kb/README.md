@@ -22,11 +22,18 @@
 16. [`bug-bounty-scratch.md`](bug-bounty-scratch.md) — 程序选择/漏洞地图/方法论/工具分级
 17. [`black-hat-bash.md`](black-hat-bash.md) — Bash 脚本化侦察/扫描 + 可移植想法(diff 告警、Nuclei 模板)
 18. [`llm-assisted-security.md`](llm-assisted-security.md) — LLM 双面性 + 提示工程纪律 + 防幻觉规则
+19. [`file-upload.md`](file-upload.md) — 文件上传绕过清单 + 影响映射 + 报告标准
+20. [`edr-hardware-telemetry.md`](edr-hardware-telemetry.md) — EDR 检测演进(防御方视角)+ 最小影响验证原则
+21. [`crypto-trust-and-llm-eval.md`](crypto-trust-and-llm-eval.md) — 密码学信任侵蚀 + LLM 报告评估方法
 
 ## 收录说明
 - 《Bypasses for the most popular WAFs》为纯图片 PDF 无文字层,未收录(如需可另行 OCR)。
 - 《CCNA COMMANDS》为网络工程师认证命令表,与赏金工作流无直接关系,未收录。
-- 《Closing the Execution Gap》(EDR 硬件遥测检测无文件执行)偏防御工程,属防御方视角,
-  如需防御向知识可后续收录。
+- 《Cloud_Hacking》为纯图片 PDF 无文字层(150 页),未收录(如需可另行 OCR)。
+- 《Develop your own RAT — EDR & AV Defense》(Dobin Rutishauser, 85 页)为**红队 RAT
+  开发/EDR 绕过教程**,属攻击方实施材料:其内容(自研 C2、免杀)不在白帽赏金工作流内,
+  检测原理部分已由《Closing the Execution Gap》覆盖(kb/edr-hardware-telemetry.md),未收录。
+- 《Donut Malware Analysis》(161 页)为恶意软件样本分析教程(Remcos 加载器),
+  属恶意软件分析方向而非赏金方向;如你明确要做防御分析工作可另行评估收录,默认未收录。
 
 引用方式:任何 Skill/组件引用知识时写 `kb/<file>#section`,不复制全文,避免内容漂移。
