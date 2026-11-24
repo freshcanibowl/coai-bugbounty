@@ -35,6 +35,7 @@
 29. [`agentic-cloud-security.md`](agentic-cloud-security.md) — Agentic AI 云安全(SANS 防御架构)
 30. [`ssrf-guide.md`](ssrf-guide.md) — SSRF 完全指南(类型/升级链/触发点/绕过/Remediation)
 31. [`web-hacking-101.md`](web-hacking-101.md) — 实例驱动赏金入门(30+ 真实披露报告解析)
+32. [`web-hacking-arsenal.md`](web-hacking-arsenal.md) — 现代 Web 渗透实战(JWT/OAuth/SAML/SameSite/逻辑缺陷/走私)
 
 ## 收录说明
 - 《Bypasses for the most popular WAFs》为纯图片 PDF 无文字层,未收录(如需可另行 OCR)。
@@ -91,5 +92,18 @@
   (与 WAF bypass、Cloud Hacking 同因;如需可 OCR)。
 - 《Weaving the Dark Web》(MIT Press 2018, 411 页)为暗网社会学学术专著
   (商业模式/社区文化研究),非技术工作流材料,未收录。
+
+### 2026-11-24 第五批排查
+- 《Web Security for Developers》(No Starch 2020, 216 页)为**开发者视角的防御**
+  教材(XSS/CSRF/SQLi 的防御实现),内容与 kb/vuln-gotchas.md 的报告侧互补但方向相反,
+  且防御细节多数已在各文档的 Remediation 段引用;如需开发向防御参考可另行收录。
+- 《WiFi_Hack_MindMap_v1》(1 页)为 WiFi 攻击思维导图(WEP/WPA/WPS/PMKID 破解)。
+  WiFi 攻击属物理临近访问方向,与 web 赏金工作流无关,且对他人网络使用违法,
+  未收录。
+- 《Zero-Knowledge Predicate Proofs》(11 页)为多 agent AI 平台间零知识证明网关的
+  学术研究(防提示注入的密码学方案),属前沿密码学方向,概念上与 agentic security
+  相关但深度超出工作流需要;要点已由 kb/agentic-cloud-security.md 覆盖(身份即控制面
+  /防代理被操纵),未收录。
+- 《Web_Hacking_Arsenal》578 页全量收录为 kb/web-hacking-arsenal.md(提炼互补点)。
 
 引用方式:任何 Skill/组件引用知识时写 `kb/<file>#section`,不复制全文,避免内容漂移。
