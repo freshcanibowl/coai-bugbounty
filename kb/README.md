@@ -33,6 +33,8 @@
 27. [`api-basics-and-mobile.md`](api-basics-and-mobile.md) — API 概念地基 + iOS 应用测试路径
 28. [`password-reset-ato.md`](password-reset-ato.md) — 密码重置 ATO 清单(令牌操纵/Header 注入/邮件注入)
 29. [`agentic-cloud-security.md`](agentic-cloud-security.md) — Agentic AI 云安全(SANS 防御架构)
+30. [`ssrf-guide.md`](ssrf-guide.md) — SSRF 完全指南(类型/升级链/触发点/绕过/Remediation)
+31. [`web-hacking-101.md`](web-hacking-101.md) — 实例驱动赏金入门(30+ 真实披露报告解析)
 
 ## 收录说明
 - 《Bypasses for the most popular WAFs》为纯图片 PDF 无文字层,未收录(如需可另行 OCR)。
@@ -76,5 +78,18 @@
   (kb/owasp-llm-top10.md)。越狱类赏金发现按 LLM02/LLM03 的验证标准评估即可。
 - 《SS7 Vulnerabilities》(53 页)为电信信令网攻击面(SS7/Diameter、SMS 欺诈),
   电信运营商方向,未收录。
+
+### 2026-11-24 第四批排查
+- 《SS7AttackPanel — Yet Another Rising SCAM on Social Media》(9 页)为 SS7 诈骗
+  产业分析(2FA 重定向攻击被做成付费攻击面板),电信诈骗方向,未收录
+  (与 SS7 材料立场一致)。
+- 《Strong your Basics》(24 页)为网络安全面试问答(初中级概念题),学习价值低于
+  本知识库现有条目,未收录。
+- 《Threat Hunter's Cookbook》(Splunk, 46 页)为威胁狩猎 SPL 配方集,属蓝队/DFIR
+  方向,未收录(与取证类材料立场一致)。
+- 《Ultimate OSINT and Pentesting Tools 2025》(6 页)为纯图片 PDF 无文字层,未收录
+  (与 WAF bypass、Cloud Hacking 同因;如需可 OCR)。
+- 《Weaving the Dark Web》(MIT Press 2018, 411 页)为暗网社会学学术专著
+  (商业模式/社区文化研究),非技术工作流材料,未收录。
 
 引用方式:任何 Skill/组件引用知识时写 `kb/<file>#section`,不复制全文,避免内容漂移。
