@@ -29,6 +29,8 @@
 23. [`llm2x-attacks.md`](llm2x-attacks.md) — LLM2X 攻击分类学(LLM 介导的传统漏洞)
 24. [`emerging-attack-surfaces.md`](emerging-attack-surfaces.md) — 防火墙误配置测量 + SANS 五大 + GenAI 提权实验
 25. [`hackerone-submission.md`](hackerone-submission.md) — HackerOne 提交六要素 + 严重度评估 + PoC 标准 + 提交后流程
+26. [`owasp-llm-top10.md`](owasp-llm-top10.md) — ⭐ OWASP LLM Top 10 2026 官方清单 + 事件数据验证
+27. [`api-basics-and-mobile.md`](api-basics-and-mobile.md) — API 概念地基 + iOS 应用测试路径
 
 ## 收录说明
 - 《Bypasses for the most popular WAFs》为纯图片 PDF 无文字层,未收录(如需可另行 OCR)。
@@ -45,5 +47,17 @@
 - 《From Day Zero To Zero Day》与《From_Day_Zero_to_Zero_Day》为同一文件(MD5 相同),
   收录一份。注:文件名有误导性 — 实际内容是 Eugene Lim《From Day Zero to Zero Day》
   (漏洞研究方法论),非"零日攻击"类内容。
+
+### 2026-11-24 第二批排查
+- 《Hacking Windows — Hooking Windows Named Pipes》(Synacktiv, 8 页)为 Windows 内核/
+  IPC 特权提升红队技术(Named Pipe ACL 攻击 SYSTEM 进程),属本地提权方向,未收录。
+- 《Hacking iOS VoLTE》(28 页)为电信协议栈研究(LTE/EPC 语音面),移动核心网方向,
+  与 web/app 赏金工作流无关,未收录。
+- 《Kali Linux Network Scanning Cookbook》(452 页, 2014)为网络扫描菜谱 — 内容被
+  kb/recon-methodology.md(被动优先)与 kb/black-hat-bash.md(主动扫描的授权纪律)
+  覆盖理念;端口扫描类技巧在赏金 v1 不使用,未收录。
+- 《Kali Linux CTF Blueprints》(190 页, 2014)为 CTF 赛题搭建指南,属 CTF 方向,未收录。
+- 《Malware_Analysis_API_Call_Sequences》(15 页)为恶意软件 ML 特征工程论文(API 调用
+  序列分析),属恶意软件分析方向,未收录(与此前 RAT/恶意软件类材料的立场一致)。
 
 引用方式:任何 Skill/组件引用知识时写 `kb/<file>#section`,不复制全文,避免内容漂移。
