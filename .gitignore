@@ -22,3 +22,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# personal learning context (privacy) — keep out of commits
+/devpost/learner-profile.md
