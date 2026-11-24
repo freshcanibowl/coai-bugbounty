@@ -28,6 +28,7 @@
 22. [`vuln-research-zero-day.md`](vuln-research-zero-day.md) — ⭐ 漏洞研究方法论(taint 分析/变体分析/fuzzing)
 23. [`llm2x-attacks.md`](llm2x-attacks.md) — LLM2X 攻击分类学(LLM 介导的传统漏洞)
 24. [`emerging-attack-surfaces.md`](emerging-attack-surfaces.md) — 防火墙误配置测量 + SANS 五大 + GenAI 提权实验
+25. [`hackerone-submission.md`](hackerone-submission.md) — HackerOne 提交六要素 + 严重度评估 + PoC 标准 + 提交后流程
 
 ## 收录说明
 - 《Bypasses for the most popular WAFs》为纯图片 PDF 无文字层,未收录(如需可另行 OCR)。
