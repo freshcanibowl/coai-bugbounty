@@ -31,6 +31,8 @@
 25. [`hackerone-submission.md`](hackerone-submission.md) — HackerOne 提交六要素 + 严重度评估 + PoC 标准 + 提交后流程
 26. [`owasp-llm-top10.md`](owasp-llm-top10.md) — ⭐ OWASP LLM Top 10 2026 官方清单 + 事件数据验证
 27. [`api-basics-and-mobile.md`](api-basics-and-mobile.md) — API 概念地基 + iOS 应用测试路径
+28. [`password-reset-ato.md`](password-reset-ato.md) — 密码重置 ATO 清单(令牌操纵/Header 注入/邮件注入)
+29. [`agentic-cloud-security.md`](agentic-cloud-security.md) — Agentic AI 云安全(SANS 防御架构)
 
 ## 收录说明
 - 《Bypasses for the most popular WAFs》为纯图片 PDF 无文字层,未收录(如需可另行 OCR)。
@@ -59,5 +61,20 @@
 - 《Kali Linux CTF Blueprints》(190 页, 2014)为 CTF 赛题搭建指南,属 CTF 方向,未收录。
 - 《Malware_Analysis_API_Call_Sequences》(15 页)为恶意软件 ML 特征工程论文(API 调用
   序列分析),属恶意软件分析方向,未收录(与此前 RAT/恶意软件类材料的立场一致)。
+
+### 2026-11-24 第三批排查
+- 《Practical Cyber Intelligence》(Wiley 2024, 230 页)为**数字取证(DFIR)**教材,
+  属执法取证方向,未收录。
+- 《Prime+Probe attack》(Telecom Paris, 37 页)为 ARM TrustZone 侧信道攻击研究
+  (跨核缓存时序),属硬件微架构方向,未收录(与 kb/rdp-security.md 级别的
+  专业面同理:不在 web 赏金工作流)。
+- 《Python Forensics》(Syngress 2014, 347 页)为取证工具开发教材,DFIR 方向,未收录。
+- 《Reversing macOS XProtect Remediator》(FFRI, 71 页)为 macOS 反病毒引擎逆向,
+  防御产品研究方向(逆向 Apple 安全组件),与赏金无关,未收录。
+- 《Robust_LLM_Jailbreaking》(19 页)为**越狱攻击增强论文**(把有害输出评分从 6%
+  提到 70%),明确的攻击能力提升研究 — 不收录;防御面已由 OWASP LLM 清单覆盖
+  (kb/owasp-llm-top10.md)。越狱类赏金发现按 LLM02/LLM03 的验证标准评估即可。
+- 《SS7 Vulnerabilities》(53 页)为电信信令网攻击面(SS7/Diameter、SMS 欺诈),
+  电信运营商方向,未收录。
 
 引用方式:任何 Skill/组件引用知识时写 `kb/<file>#section`,不复制全文,避免内容漂移。
