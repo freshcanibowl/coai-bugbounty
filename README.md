@@ -5,6 +5,10 @@
 > ⚠️ White-hat only. 本工具内建 scope guard：拒绝一切未授权目标。
 > 仅对你已获授权（bug bounty program scope / 书面许可）的资产使用。
 
+## 在线版本
+**https://coai-bugbounty.vercel.app** — 前端完整可用（程序管理/发现队列/报告生成导出）。
+侦察后端只监听本地 127.0.0.1,在线版 Pipeline 需本地运行 `npm run recon` 后使用。
+
 ## 核心旅程
 1. **Intake** — 录入程序：in-scope 清单、out-of-scope 清单、授权证明（缺一不可进入"已批准"）
 2. **Recon** — 本地被动侦察后端（6 模块）：DNS、HTTP 安全头、TLS 证书、robots/security.txt、crt.sh 证书透明度、Wayback 历史。每次运行先经 scope guard 校验，范围外目标 403 拒绝
