@@ -10,7 +10,7 @@ const hist = execSync(`"${git}" log --oneline --all -- devpost/learner-profile.m
   .trim();
 console.log("learner-profile in history commits:", hist ? hist.split("\n").length : 0);
 
-const all = execSync(`"${git}" log -p --all`).toString();
+const all = execSync(`"${git}" log -p --all`, { maxBuffer: 64 * 1024 * 1024 }).toString();
 console.log("history size:", (all.length / 1024).toFixed(0), "KB");
 
 const secrets = ["AKIA", "sk-", "ghp_", "xoxb-", "BEGIN PRIVATE KEY", "api_key", "client_secret"];
