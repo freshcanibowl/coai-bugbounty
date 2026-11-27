@@ -25,3 +25,5 @@ dist-ssr
 
 # personal learning context (privacy) — keep out of commits
 /devpost/learner-profile.md
+
+.vercel
