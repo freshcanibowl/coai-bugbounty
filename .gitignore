@@ -27,3 +27,7 @@ dist-ssr
 /devpost/learner-profile.md
 
 .vercel
+
+# local deploy artifacts
+vercel-deploy.log
+tools/vercel-email.mjs
