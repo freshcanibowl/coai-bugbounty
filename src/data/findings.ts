@@ -158,8 +158,9 @@ function persist() {
   }
 }
 
+const EMPTY_FINDINGS: Finding[] = [];
 export function getFindingsByProgram(programId: string): Finding[] {
-  return store[programId] ?? [];
+  return store[programId] ?? EMPTY_FINDINGS;
 }
 
 export function subscribeFindings(cb: () => void): () => void {

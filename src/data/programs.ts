@@ -735,8 +735,9 @@ function persistRuns() {
   }
 }
 
+const EMPTY_RUNS: ReconRun[] = [];
 export function getRunsByProgram(programId: string): ReconRun[] {
-  return runStore[programId] ?? [];
+  return runStore[programId] ?? EMPTY_RUNS;
 }
 
 export function subscribeRuns(cb: () => void): () => void {
