@@ -78,5 +78,6 @@ mode: fast
 - [ ] Wrap-up recorded (pending learner session)
 
 ## Revisions
+- 2026-12-03: 线上白屏根因修复（useSyncExternalStore getSnapshot 返回新数组导致无限重渲染）→ EMPTY_RUNS/EMPTY_FINDINGS 常量引用；经非 git 临时目录静态上传部署上线；jsdom 渲染测试确认 React 树挂载成功（247KB DOM 无错误）— tools/render-test.mjs。
 - 2026-11-24: 接入 YesWeHack claude-kit 方法论 — 新增 kb/ 知识库(6 文档)、YWH 报告页(报告键 RPT-…/附件引用/提交前预检 READY-NEEDS FIXES-DO NOT SUBMIT);修复 wayback 通配查询超时(改普通查询+重试)与 DNS ENODATA 崩溃缺陷;triage 增加损坏输入防护。
 - Git found at C:Program FilesGitcmdgit.exe; repo initialized and committed (5c2c279). Original note: (`git: command not found`); commits are deferred until git is available. Install from git-scm.com, then commit per slice message.
