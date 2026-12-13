@@ -8,7 +8,21 @@ import {
   FileText,
   Info,
   ShieldCheck,
+  Scale,
+  FlaskConical,
 } from "lucide-react";
+import {
+  buildImmunefiReport,
+  IMMUNEFI_TABLES,
+  IMMUNEFI_SEVERITY_LABEL,
+  PRE_SUBMISSION_CHECKS,
+  SEVERITY_CATEGORY_LABEL,
+  SEVERITY_QUICK_GUIDE,
+  VALIDATION_VERDICTS,
+  type ImmunefiSeverity,
+  type SeverityCategory,
+  type ValidationVerdict,
+} from "../../data/immunefi";
 import {
   consumeReportPrefill,
   getPrograms,
@@ -109,8 +123,17 @@ export function ReportComposer() {
   const [checks, setChecks] = useState<boolean[]>([false, false, false, false, false, false]);
   const [showPii, setShowPii] = useState(false);
 
-  /* 导出格式:ledger = CoAi V2 证据台账(默认) / src = SRC 标准提交模板 */
-  const [format, setFormat] = useState<"ledger" | "src">("ledger");
+  /* 导出格式:ledger = CoAi V2 证据台账(默认) / src = SRC 标准提交模板 / immunefi = Immunefi 模板 */
+  const [format, setFormat] = useState<"ledger" | "src" | "immunefi">("ledger");
+
+  /* Immunefi 模板字段 */
+  const [sevCategory, setSevCategory] = useState<SeverityCategory>("web-app");
+  const [sevLevel, setSevLevel] = useState<ImmunefiSeverity>("high");
+  const [verdict, setVerdict] = useState<ValidationVerdict | "">("");
+  const [summary, setSummary] = useState("");
+  const [detail, setDetail] = useState("");
+  const [notes, setNotes] = useState("");
+  const [preChecks, setPreChecks] = useState<boolean[]>(PRE_SUBMISSION_CHECKS.map(() => false));
 
   const programs = usePrograms();
   const allFindings = useFindings(programId);
@@ -171,6 +194,8 @@ export function ReportComposer() {
   };
 
   const allChecked = checks.every(Boolean);
+  /* 导出闸门:immunefi 格式走预提交清单,其余走预签合规 */
+  const exportReady = () => (format === "immunefi" ? preChecks.every(Boolean) : allChecked);
 
   /* 程序级真实发现表(供报告嵌入) */
   const findingsTable = useMemo(() => {
@@ -203,6 +228,25 @@ export function ReportComposer() {
   }, [allFindings]);
 
   const markdown = useMemo(() => {
+    if (format === "immunefi") {
+      return buildImmunefiReport({
+        title: title || (vulnType && target ? `${vulnType} in ${target}` : ""),
+        severity: sevLevel,
+        category: sevCategory,
+        summary,
+        detail,
+        impact,
+        steps,
+        evidence,
+        verdict,
+        mitigation: fix,
+        notes,
+        programName: program?.name ?? finding?.asset ?? "",
+        scopes: program?.scopes ?? [],
+        authorizationProof: program?.authorizationProof ?? "",
+        checksPassed: PRE_SUBMISSION_CHECKS.filter((_, i) => preChecks[i]).map((c) => ({ id: c.id, label: c.label })),
+      });
+    }
     const p = targetType === "program" ? program : undefined;
     const usedChecks = COMPLIANCE.filter((_, i) => checks[i]);
     const header = [
@@ -279,7 +323,7 @@ export function ReportComposer() {
       ``,
       ...compliance,
     ].join("\n");
-  }, [targetType, program, finding, target, vulnType, params, steps, impact, evidence, cvss, fix, checks, title, format, findingsTable]);
+  }, [format, sevLevel, sevCategory, summary, detail, notes, verdict, preChecks, targetType, program, finding, target, vulnType, params, steps, impact, evidence, cvss, fix, checks, title, findingsTable]);
 
   const fileName = `${sanitize(program?.name ?? finding?.asset ?? "report")}-${today()}-submission.md`;
 
@@ -365,7 +409,7 @@ export function ReportComposer() {
         <span className="text-[11px] font-semibold uppercase tracking-widest text-foreground">
           提交报告(预签合规)
         </span>
-        <span className="text-[10px] text-muted">Markdown · 下载/复制 · 6 项预检</span>
+        <span className="text-[10px] text-muted">Markdown · 下载/复制 · 6 项预检 · Immunefi 模板</span>
         <ChevronDown
           className={`ml-auto size-4 text-muted transition-transform duration-150 ${open ? "rotate-180" : ""}`}
           aria-hidden
@@ -497,13 +541,166 @@ export function ReportComposer() {
                 >
                   SRC 标准模板
                 </button>
+                <button
+                  type="button"
+                  onClick={() => setFormat("immunefi")}
+                  aria-pressed={format === "immunefi"}
+                  className={`rounded-md border px-2.5 py-1.5 text-[11px] transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring ${
+                    format === "immunefi"
+                      ? "border-sev-critical/60 bg-sev-critical/10 text-sev-critical"
+                      : "border-border text-muted hover:text-foreground"
+                  }`}
+                >
+                  Immunefi 模板
+                </button>
               </div>
               <p className="mt-1.5 text-[10.5px] leading-relaxed text-muted">
                 {format === "ledger"
                   ? "CoAi V2 固定五段结构(Authorization → Hypothesis → Test → Receipts → Remediation)。"
-                  : "对应用户步骤 6 的 SRC 标准提交模板:基本信息 → 描述 → 复现步骤 → 业务危害 → 修复建议。"}
+                  : format === "src"
+                    ? "对应用户步骤 6 的 SRC 标准提交模板:基本信息 → 描述 → 复现步骤 → 业务危害 → 修复建议。"
+                    : "Immunefi Bug Report Template:Severity(按资产类别 v2.2 表)→ Summary → Detail → Impact → PoC → Mitigation → Notes,内嵌 6 项预提交检查与验证结论。"}
               </p>
             </div>
+
+            {/* Immunefi 专属面板:严重度助手 + 验证结论 + 预提交清单 */}
+            {format === "immunefi" && (
+              <div className="space-y-3">
+                <div className="rounded-md border border-border bg-surface-2/40 p-2.5">
+                  <div className="flex items-center gap-1.5 text-[10px] uppercase tracking-widest text-muted">
+                    <Scale className="size-3 text-sev-critical" aria-hidden />
+                    Severity 助手 · Immunefi v2.2
+                  </div>
+                  <div className="mt-1.5 grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+                    <select
+                      value={sevCategory}
+                      onChange={(e) => setSevCategory(e.target.value as SeverityCategory)}
+                      className={inp}
+                      aria-label="资产类别"
+                    >
+                      {(Object.keys(IMMUNEFI_TABLES) as SeverityCategory[]).map((c) => (
+                        <option key={c} value={c}>
+                          {SEVERITY_CATEGORY_LABEL[c]}
+                        </option>
+                      ))}
+                    </select>
+                    <select
+                      value={sevLevel}
+                      onChange={(e) => setSevLevel(e.target.value as ImmunefiSeverity)}
+                      className={inp}
+                      aria-label="严重度"
+                    >
+                      {(Object.keys(IMMUNEFI_SEVERITY_LABEL) as ImmunefiSeverity[]).map((s) => (
+                        <option key={s} value={s}>
+                          {IMMUNEFI_SEVERITY_LABEL[s]}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <p className="mt-1.5 text-[10.5px] leading-relaxed text-muted">
+                    {IMMUNEFI_TABLES[sevCategory].find((r) => r.level === sevLevel)?.items}
+                  </p>
+                  <p className="mt-1 text-[10px] text-warning">速查(web apps): {SEVERITY_QUICK_GUIDE[sevLevel]}</p>
+                </div>
+
+                <div className="rounded-md border border-border bg-surface-2/40 p-2.5">
+                  <div className="flex items-center gap-1.5 text-[10px] uppercase tracking-widest text-muted">
+                    <FlaskConical className="size-3 text-sev-info" aria-hidden />
+                    验证结论(finding-validation)
+                  </div>
+                  <div className="mt-1.5 flex flex-wrap gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => setVerdict("")}
+                      aria-pressed={verdict === ""}
+                      className={`rounded-md border px-2 py-1 text-[10.5px] transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring ${
+                        verdict === "" ? "border-warning/50 bg-warning/10 text-warning" : "border-border text-muted hover:text-foreground"
+                      }`}
+                    >
+                      未验证
+                    </button>
+                    {VALIDATION_VERDICTS.map((v) => (
+                      <button
+                        key={v}
+                        type="button"
+                        onClick={() => setVerdict(v)}
+                        aria-pressed={verdict === v}
+                        className={`rounded-md border px-2 py-1 text-[10.5px] font-mono transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring ${
+                          verdict === v
+                            ? v === "CONFIRMED"
+                              ? "border-accent/50 bg-accent/10 text-accent"
+                              : v === "FALSE POSITIVE"
+                                ? "border-muted/40 bg-muted/10 text-muted"
+                                : "border-warning/50 bg-warning/10 text-warning"
+                            : "border-border text-muted hover:text-foreground"
+                        }`}
+                      >
+                        {v}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <Field label="Summary(一两句话:漏洞是什么、在哪、最坏影响)">
+                  <textarea rows={2} value={summary} onChange={(e) => setSummary(e.target.value)} className={`${inp} resize-y`} />
+                </Field>
+                <Field label="Vulnerability Detail(技术根因)">
+                  <textarea rows={2} value={detail} onChange={(e) => setDetail(e.target.value)} className={`${inp} resize-y`} />
+                </Field>
+                <Field label="Notes(仅此处允许推测/升级链)">
+                  <textarea rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} className={`${inp} resize-y`} />
+                </Field>
+
+                <div className="rounded-md border border-border bg-surface-2/40">
+                  <div className="flex items-center gap-2 border-b border-border px-3 py-2">
+                    <CheckSquare className="size-3.5 text-sev-critical" aria-hidden />
+                    <span className="text-[11px] font-semibold uppercase tracking-widest text-foreground">
+                      预提交清单({preChecks.filter(Boolean).length}/6)
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setPreChecks((prev) =>
+                          prev.every(Boolean) ? prev.map(() => false) : prev.map(() => true),
+                        )
+                      }
+                      className="ml-auto rounded-sm border border-border px-1.5 py-0.5 text-[10px] text-muted transition-colors duration-150 hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring"
+                    >
+                      {preChecks.every(Boolean) ? "全部取消" : "全部通过"}
+                    </button>
+                  </div>
+                  <ul className="space-y-1 p-2">
+                    {PRE_SUBMISSION_CHECKS.map((c, i) => {
+                      const on = preChecks[i];
+                      return (
+                        <li key={c.id}>
+                          <label
+                            className={`flex cursor-pointer items-start gap-2 rounded-sm border px-2 py-1.5 text-[11px] transition-colors duration-150 ${
+                              on ? "border-accent/40 bg-accent/5 text-foreground" : "border-border/70 text-muted hover:border-sev-critical/40"
+                            }`}
+                          >
+                            <input
+                              type="checkbox"
+                              checked={on}
+                              onChange={(e) =>
+                                setPreChecks((prev) => prev.map((v, j) => (j === i ? e.target.checked : v)))
+                              }
+                              className="mt-0.5 size-3.5 accent-green-500"
+                            />
+                            <span className="min-w-0">
+                              <span className={`block font-semibold ${on ? "text-accent" : "text-foreground/80"}`}>
+                                {c.label}
+                              </span>
+                              <span className="mt-0.5 block leading-relaxed text-muted">{c.hint}</span>
+                            </span>
+                          </label>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              </div>
+            )}
 
             <div className="rounded-md border border-border bg-surface-2/40">
               <div className="flex items-center gap-2 border-b border-border px-3 py-2">
@@ -595,15 +792,19 @@ export function ReportComposer() {
             {/* 导出 */}
             <div className="rounded-md border border-border bg-surface-2/40 p-3">
               <p className="mb-2 text-[11px] text-muted">
-                {allChecked
-                  ? "6 项已全部通过,可导出。"
-                  : "请先逐项勾选全部 6 项预检,再导出(诚实报告,不造假)。"}
+                {format === "immunefi"
+                  ? preChecks.every(Boolean)
+                    ? "预提交清单 6 项全部通过,可导出。"
+                    : "请先勾选 Immunefi 预提交清单,再导出(诚实报告,不造假)。"
+                  : allChecked
+                    ? "6 项已全部通过,可导出。"
+                    : "请先逐项勾选全部 6 项预检,再导出(诚实报告,不造假)。"}
               </p>
               <div className="flex flex-wrap gap-2">
                 <button
                   type="button"
                   onClick={copyText}
-                  disabled={!allChecked}
+                  disabled={format === "immunefi" ? !preChecks.every(Boolean) : !allChecked}
                   className="inline-flex items-center gap-1.5 rounded-md border border-primary/50 bg-primary/10 px-3 py-1.5 text-xs font-semibold text-primary transition-all duration-150 ease-out hover:bg-primary/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-primary/10"
                 >
                   <ClipboardCopy className="size-3.5" aria-hidden />
@@ -612,7 +813,7 @@ export function ReportComposer() {
                 <button
                   type="button"
                   onClick={download}
-                  disabled={!allChecked}
+                  disabled={format === "immunefi" ? !preChecks.every(Boolean) : !allChecked}
                   className="inline-flex items-center gap-1.5 rounded-md border border-accent/50 bg-accent/10 px-3 py-1.5 text-xs font-semibold text-accent transition-all duration-150 ease-out hover:bg-accent/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-accent/10"
                 >
                   <Download className="size-3.5" aria-hidden />
@@ -621,7 +822,7 @@ export function ReportComposer() {
                 <button
                   type="button"
                   onClick={downloadHtml}
-                  disabled={!allChecked}
+                  disabled={format === "immunefi" ? !preChecks.every(Boolean) : !allChecked}
                   className="inline-flex items-center gap-1.5 rounded-md border border-primary/50 bg-primary/10 px-3 py-1.5 text-xs font-semibold text-primary transition-all duration-150 ease-out hover:bg-primary/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-primary/10"
                 >
                   <Download className="size-3.5" aria-hidden />
@@ -630,8 +831,10 @@ export function ReportComposer() {
               </div>
               <p className="mt-2 truncate text-[10px] text-muted">
                 文件名: {fileName}
-                {!allChecked && (
-                  <span className="ml-2 text-warning">未完成预检({6 - checks.filter(Boolean).length} 项)</span>
+                {!exportReady() && (
+                  <span className="ml-2 text-warning">
+                    未完成{format === "immunefi" ? `预提交清单(${PRE_SUBMISSION_CHECKS.length - preChecks.filter(Boolean).length} 项)` : `预检(${6 - checks.filter(Boolean).length} 项)`}
+                  </span>
                 )}
               </p>
             </div>
