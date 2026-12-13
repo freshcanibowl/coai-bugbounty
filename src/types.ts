@@ -13,6 +13,13 @@ export interface ReconStage {
 
 export type Severity = "critical" | "high" | "medium" | "low" | "info";
 
+/** finding-validation skill 的 4 类验证结论(Immunefi Composer 引用) */
+export type ValidationVerdict =
+  | "CONFIRMED"
+  | "PARTIALLY CONFIRMED"
+  | "NOT REPRODUCIBLE"
+  | "FALSE POSITIVE";
+
 export type FindingStatus =
   | "new"
   | "verified"
@@ -32,6 +39,8 @@ export interface Finding {
   status: FindingStatus;
   evidence: string;
   remediation?: string; // 修复建议(报告用)
+  verdict?: ValidationVerdict; // finding-validation 结论
+  validatedAt?: string; // 验证日期(YYYY-MM-DD)
   updatedAt: string;
 }
 

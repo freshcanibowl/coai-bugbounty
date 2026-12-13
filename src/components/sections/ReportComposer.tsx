@@ -10,7 +10,9 @@ import {
   ShieldCheck,
   Scale,
   FlaskConical,
+  BookMarked,
 } from "lucide-react";
+import { CALIBRATION_PRESETS, type CalibrationPreset } from "../../data/calibration";
 import {
   buildImmunefiReport,
   IMMUNEFI_TABLES,
@@ -189,8 +191,48 @@ export function ReportComposer() {
       setImpact("描述实际影响面与攻击者前置条件。");
       setEvidence(`证据 ID: ${findingId} · 遮罩状态: 已遮罩(打码位置已标注)`);
       setCvss(CVSS_BY_SEV[finding.severity] ?? "");
-      setFix("建议: 输入校验 + 服务端校验 + 受影响接口最小权限。");
+      setFix(finding.remediation || "建议: 输入校验 + 服务端校验 + 受影响接口最小权限。");
+      /* 漏洞队列 verdict 自动带入 Immunefi 模板 */
+      setVerdict(finding.verdict ?? "");
+      setSummary(
+        finding.verdict
+          ? `${finding.title} at ${finding.asset} — validated ${finding.validatedAt ?? ""} (${finding.verdict}), confidence ${finding.confidence}%.`
+          : "",
+      );
+      setDetail(finding.evidence ? `Evidence: ${finding.evidence}` : "");
+      setNotes(finding.verdict ? `Verdict recorded in CoAi 漏洞队列 on ${finding.validatedAt ?? "—"}.` : "");
+      /* 带 verdict 的发现 → 直接切到 Immunefi 格式并联动严重度 */
+      if (finding.verdict) {
+        setFormat("immunefi");
+        setSevCategory("web-app");
+        setSevLevel(
+          finding.severity === "critical"
+            ? "critical"
+            : finding.severity === "high"
+              ? "high"
+              : finding.severity === "medium"
+                ? "medium"
+                : finding.severity === "low"
+                  ? "low"
+                  : "none",
+        );
+      }
     }
+  };
+
+  /* 校准预设:载入真实已支付报告的写法(会覆盖 Immunefi 模板字段) */
+  const loadPreset = (p: CalibrationPreset) => {
+    setFormat("immunefi");
+    setSevCategory(p.category);
+    setSevLevel(p.severity);
+    setVerdict(p.verdict);
+    setTitle(p.titlePattern);
+    setSummary(p.summary);
+    setDetail(p.detail);
+    setImpact(p.impact);
+    setSteps(p.steps);
+    setNotes(`${p.notes}\n校准来源: ${p.source} (${p.bounty}). ${p.lesson}`);
+    setFix(p.mitigation);
   };
 
   const allChecked = checks.every(Boolean);
@@ -563,9 +605,47 @@ export function ReportComposer() {
               </p>
             </div>
 
-            {/* Immunefi 专属面板:严重度助手 + 验证结论 + 预提交清单 */}
+            {/* Immunefi 专属面板:校准预设 + 严重度助手 + 验证结论 + 预提交清单 */}
             {format === "immunefi" && (
               <div className="space-y-3">
+                {/* 校准预设:真实已支付报告(载入后自动切换严重度/类别/verdict) */}
+                <details className="rounded-md border border-border bg-surface-2/40">
+                  <summary className="flex cursor-pointer items-center gap-2 px-3 py-2 text-[11px] font-semibold text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring">
+                    <BookMarked className="size-3.5" aria-hidden />
+                    校准预设 · 真实已支付报告({CALIBRATION_PRESETS.length})
+                    <span className="ml-auto text-[10px] font-normal text-muted">
+                      载入同类报告写法再动笔
+                    </span>
+                  </summary>
+                  <ul className="space-y-1.5 border-t border-border p-2">
+                    {CALIBRATION_PRESETS.map((p) => (
+                      <li key={p.id}>
+                        <button
+                          type="button"
+                          onClick={() => loadPreset(p)}
+                          className="w-full rounded-sm border border-border/70 px-2 py-1.5 text-left transition-colors duration-150 hover:border-primary/40 hover:bg-primary/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring"
+                        >
+                          <span className="flex items-center gap-1.5 text-[11px] font-semibold text-foreground">
+                            {p.name}
+                            <span className="rounded-sm border border-sev-critical/40 bg-sev-critical/10 px-1 py-0.5 text-[9px] font-bold uppercase text-sev-critical">
+                              {p.severity}
+                            </span>
+                            {p.verdict === "NOT REPRODUCIBLE" && (
+                              <span className="rounded-sm border border-sev-info/40 bg-sev-info/10 px-1 py-0.5 text-[9px] text-sev-info">
+                                写作规范
+                              </span>
+                            )}
+                          </span>
+                          <span className="mt-0.5 block truncate text-[10px] text-muted">{p.source}</span>
+                          <span className="mt-0.5 block text-[10px] leading-relaxed text-accent/80">
+                            {p.lesson}
+                          </span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+
                 <div className="rounded-md border border-border bg-surface-2/40 p-2.5">
                   <div className="flex items-center gap-1.5 text-[10px] uppercase tracking-widest text-muted">
                     <Scale className="size-3 text-sev-critical" aria-hidden />

@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import type { Finding, Severity } from "../types";
+import type { Finding, Severity, ValidationVerdict } from "../types";
 import type { ReconRun } from "./programs";
 
 /* ════════════════════════════════════════════════════════════════
@@ -207,6 +207,39 @@ export function setFindingStatus(programId: string, id: string, status: Finding[
   const idx = list.findIndex((f) => f.id === id);
   if (idx === -1) return;
   list[idx] = { ...list[idx], status, updatedAt: new Date().toISOString().slice(0, 10) };
+  store[programId] = list;
+  persist();
+  listeners.forEach((l) => l());
+}
+
+/**
+ * 记录 finding-validation 结论。
+ * CONFIRMED/PARTIALLY → status 联动为 verified;NOT REPRODUCIBLE 保持待人工(triaged);
+ * FALSE POSITIVE → status 直接落为 false-positive。
+ */
+export function setFindingVerdict(
+  programId: string,
+  id: string,
+  verdict: ValidationVerdict,
+) {
+  const list = store[programId] ?? [];
+  const idx = list.findIndex((f) => f.id === id);
+  if (idx === -1) return;
+  const nextStatus: Finding["status"] =
+    verdict === "CONFIRMED" || verdict === "PARTIALLY CONFIRMED"
+      ? "verified"
+      : verdict === "FALSE POSITIVE"
+        ? "false-positive"
+        : "triaged";
+  list[idx] = {
+    ...list[idx],
+    verdict,
+    validatedAt: new Date().toISOString().slice(0, 10),
+    status: list[idx].status === "false-positive" && verdict !== "FALSE POSITIVE"
+      ? list[idx].status
+      : nextStatus,
+    updatedAt: new Date().toISOString().slice(0, 10),
+  };
   store[programId] = list;
   persist();
   listeners.forEach((l) => l());

@@ -1,8 +1,8 @@
 import { useMemo, useState } from "react";
-import { Bug, CheckCircle2, FileText, Filter, GraduationCap, KeyRound, XCircle } from "lucide-react";
+import { Bug, CheckCircle2, FileText, Filter, FlaskConical, GraduationCap, KeyRound, XCircle } from "lucide-react";
 import { usePrograms, type BountyProgram } from "../../data/programs";
-import { useFindings, setFindingStatus } from "../../data/findings";
-import type { Finding, FindingStatus, Severity } from "../../types";
+import { useFindings, setFindingStatus, setFindingVerdict } from "../../data/findings";
+import type { Finding, FindingStatus, Severity, ValidationVerdict } from "../../types";
 import { YwhReportPage } from "./YwhReportPage";
 import {
   Card,
@@ -43,6 +43,20 @@ const statusKeys: Record<FindingStatus, string> = {
   fixed: "已修复",
 };
 
+const VERDICTS: { v: ValidationVerdict; cls: string }[] = [
+  { v: "CONFIRMED", cls: "border-accent/50 bg-accent/10 text-accent hover:bg-accent/20" },
+  { v: "PARTIALLY CONFIRMED", cls: "border-warning/50 bg-warning/10 text-warning hover:bg-warning/20" },
+  { v: "NOT REPRODUCIBLE", cls: "border-sev-info/50 bg-sev-info/10 text-sev-info hover:bg-sev-info/20" },
+  { v: "FALSE POSITIVE", cls: "border-muted/50 bg-muted/10 text-muted hover:bg-muted/20" },
+];
+
+const VERDICT_BADGE: Record<ValidationVerdict, string> = {
+  CONFIRMED: "border-accent/40 bg-accent/10 text-accent",
+  "PARTIALLY CONFIRMED": "border-warning/40 bg-warning/10 text-warning",
+  "NOT REPRODUCIBLE": "border-sev-info/40 bg-sev-info/10 text-sev-info",
+  "FALSE POSITIVE": "border-muted/40 bg-muted/10 text-muted",
+};
+
 export function FindingsSection() {
   const programs = usePrograms();
   const [programId, setProgramId] = useState<string>("");
@@ -63,6 +77,10 @@ export function FindingsSection() {
 
   const setStatus = (id: string, status: FindingStatus) => {
     if (activeId) setFindingStatus(activeId, id, status);
+  };
+
+  const setVerdict = (id: string, verdict: ValidationVerdict) => {
+    if (activeId) setFindingVerdict(activeId, id, verdict);
   };
 
   return (
@@ -147,6 +165,15 @@ export function FindingsSection() {
                 <div className="flex flex-wrap items-center gap-1.5">
                   <SeverityBadge severity={f.severity} />
                   <FindingStatusBadge status={f.status} />
+                  {f.verdict && (
+                    <span
+                      className={`inline-flex items-center gap-1 rounded-sm border px-1.5 py-0.5 font-mono text-[10px] font-semibold ${VERDICT_BADGE[f.verdict]}`}
+                      title={f.validatedAt ? `验证于 ${f.validatedAt}` : undefined}
+                    >
+                      <FlaskConical className="size-3" aria-hidden />
+                      {f.verdict}
+                    </span>
+                  )}
                   {f.cve && f.cve !== "—" && (
                     <span className="rounded-sm border border-sev-info/40 bg-sev-info/10 px-1.5 py-0.5 text-[10px] text-sev-info">
                       {f.cve}
@@ -189,6 +216,37 @@ export function FindingsSection() {
                 {f.status !== "new" && f.status !== "triaged" && (
                   <span className="text-[10px] text-muted">{statusKeys[f.status]}</span>
                 )}
+
+                {/* finding-validation 结论:4 类 verdict,选中后写入 store 并联动状态 */}
+                <details className="group/verdict">
+                  <summary
+                    className={`inline-flex cursor-pointer list-none items-center gap-1 rounded-sm border px-2 py-1 text-[10px] font-semibold transition-all duration-150 ease-out focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring ${
+                      f.verdict
+                        ? "border-accent/40 bg-accent/10 text-accent"
+                        : "border-sev-info/40 bg-sev-info/10 text-sev-info hover:bg-sev-info/20"
+                    }`}
+                    title="记录 finding-validation 验证结论(CONFIRMED 会联动为已验证)"
+                  >
+                    <FlaskConical className="size-3" aria-hidden />
+                    {f.verdict ?? "验证结论"}
+                  </summary>
+                  <div className="absolute right-0 z-10 mt-1 flex w-max flex-col gap-1 rounded-md border border-border bg-surface p-1.5 shadow-lg">
+                    {VERDICTS.map(({ v, cls }) => (
+                      <button
+                        key={v}
+                        type="button"
+                        onClick={() => setVerdict(f.id, v)}
+                        aria-pressed={f.verdict === v}
+                        className={`rounded-sm border px-2 py-1 text-left font-mono text-[10px] font-semibold transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring ${cls} ${
+                          f.verdict === v ? "ring-1 ring-ring" : ""
+                        }`}
+                      >
+                        {v}
+                      </button>
+                    ))}
+                  </div>
+                </details>
+
                 <button
                   type="button"
                   onClick={() =>
