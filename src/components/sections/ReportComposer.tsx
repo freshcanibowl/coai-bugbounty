@@ -32,7 +32,8 @@ import {
   subscribeReportPrefill,
   usePrograms,
 } from "../../data/programs";
-import { useFindings } from "../../data/findings";
+import { getFindingsByProgram, useFindings } from "../../data/findings";
+import { consumeFindingPrefill, subscribeFindingPrefill } from "../../data/findingPrefill";
 import type { Finding } from "../../types";
 
 /* 6 项预签合规(对应平台 Important considerations and Limitations) */
@@ -174,50 +175,72 @@ export function ReportComposer() {
     });
   }, []);
 
+  /* 漏洞队列「Immunefi 报告」直达:切换程序 + 选中该发现 + 全量预填 */
+  useEffect(() => {
+    return subscribeFindingPrefill(() => {
+      const t = consumeFindingPrefill();
+      if (!t) return;
+      setTargetType("finding");
+      setProgramId(t.programId);
+      setFindingId(t.findingId);
+      const list = getFindingsByProgram(t.programId);
+      const f = list.find((x) => x.id === t.findingId);
+      if (f) autofillFinding(f);
+      setOpen(true);
+      /* 滚动到报告闭环区 */
+      document.getElementById("reports")?.scrollIntoView({
+        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+        block: "start",
+      });
+    });
+  }, []);
+
+  const autofillFinding = (f: Finding) => {
+    setTitle(f.title);
+    setVulnType(f.cve && f.cve !== "—" ? `CVE: ${f.cve}` : "未分配 CVE");
+    setTarget(f.asset);
+    setParams("(按实际请求参数填写, 敏感项打码)");
+    setSteps(
+      [
+        "1. 复现请求(方法/URL/参数于下方证据; 含敏感字段已遮罩)。",
+        `2. 观察到的响应: (填写状态码与差异).`,
+        "3. 验证是否可重复: 是 / 否。",
+      ].join("\n"),
+    );
+    setImpact("描述实际影响面与攻击者前置条件。");
+    setEvidence(`证据 ID: ${f.id} · 遮罩状态: 已遮罩(打码位置已标注)`);
+    setCvss(CVSS_BY_SEV[f.severity] ?? "");
+    setFix(f.remediation || "建议: 输入校验 + 服务端校验 + 受影响接口最小权限。");
+    /* 漏洞队列 verdict 自动带入 Immunefi 模板 */
+    setVerdict(f.verdict ?? "");
+    setSummary(
+      f.verdict
+        ? `${f.title} at ${f.asset} — validated ${f.validatedAt ?? ""} (${f.verdict}), confidence ${f.confidence}%.`
+        : "",
+    );
+    setDetail(f.evidence ? `Evidence: ${f.evidence}` : "");
+    setNotes(f.verdict ? `Verdict recorded in CoAi 漏洞队列 on ${f.validatedAt ?? "—"}.` : "");
+    /* 带 verdict 的发现 → 直接切到 Immunefi 格式并联动严重度 */
+    if (f.verdict) {
+      setFormat("immunefi");
+      setSevCategory("web-app");
+      setSevLevel(
+        f.severity === "critical"
+          ? "critical"
+          : f.severity === "high"
+            ? "high"
+            : f.severity === "medium"
+              ? "medium"
+              : f.severity === "low"
+                ? "low"
+                : "none",
+      );
+    }
+  };
+
   const pickTarget = (t: "program" | "finding") => {
     setTargetType(t);
-    if (t === "finding" && finding) {
-      setTitle(finding.title);
-      setVulnType(finding.cve && finding.cve !== "—" ? `CVE: ${finding.cve}` : "未分配 CVE");
-      setTarget(finding.asset);
-      setParams("(按实际请求参数填写, 敏感项打码)");
-      setSteps(
-        [
-          "1. 复现请求(方法/URL/参数于下方证据; 含敏感字段已遮罩)。",
-          `2. 观察到的响应: (填写状态码与差异).`,
-          "3. 验证是否可重复: 是 / 否。",
-        ].join("\n"),
-      );
-      setImpact("描述实际影响面与攻击者前置条件。");
-      setEvidence(`证据 ID: ${findingId} · 遮罩状态: 已遮罩(打码位置已标注)`);
-      setCvss(CVSS_BY_SEV[finding.severity] ?? "");
-      setFix(finding.remediation || "建议: 输入校验 + 服务端校验 + 受影响接口最小权限。");
-      /* 漏洞队列 verdict 自动带入 Immunefi 模板 */
-      setVerdict(finding.verdict ?? "");
-      setSummary(
-        finding.verdict
-          ? `${finding.title} at ${finding.asset} — validated ${finding.validatedAt ?? ""} (${finding.verdict}), confidence ${finding.confidence}%.`
-          : "",
-      );
-      setDetail(finding.evidence ? `Evidence: ${finding.evidence}` : "");
-      setNotes(finding.verdict ? `Verdict recorded in CoAi 漏洞队列 on ${finding.validatedAt ?? "—"}.` : "");
-      /* 带 verdict 的发现 → 直接切到 Immunefi 格式并联动严重度 */
-      if (finding.verdict) {
-        setFormat("immunefi");
-        setSevCategory("web-app");
-        setSevLevel(
-          finding.severity === "critical"
-            ? "critical"
-            : finding.severity === "high"
-              ? "high"
-              : finding.severity === "medium"
-                ? "medium"
-                : finding.severity === "low"
-                  ? "low"
-                  : "none",
-        );
-      }
-    }
+    if (t === "finding" && finding) autofillFinding(finding);
   };
 
   /* 校准预设:载入真实已支付报告的写法(会覆盖 Immunefi 模板字段) */

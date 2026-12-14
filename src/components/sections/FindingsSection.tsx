@@ -1,7 +1,8 @@
 import { useMemo, useState } from "react";
-import { Bug, CheckCircle2, FileText, Filter, FlaskConical, GraduationCap, KeyRound, XCircle } from "lucide-react";
+import { Bug, CheckCircle2, FileText, Filter, FlaskConical, GraduationCap, KeyRound, Scale, XCircle } from "lucide-react";
 import { usePrograms, type BountyProgram } from "../../data/programs";
 import { useFindings, setFindingStatus, setFindingVerdict } from "../../data/findings";
+import { requestFindingPrefill } from "../../data/findingPrefill";
 import type { Finding, FindingStatus, Severity, ValidationVerdict } from "../../types";
 import { YwhReportPage } from "./YwhReportPage";
 import {
@@ -257,6 +258,19 @@ export function FindingsSection() {
                   <FileText className="size-3" aria-hidden />
                   YWH 报告
                 </button>
+
+                {/* Immunefi Composer 直达:验证过的发现一键预填报告 */}
+                {f.verdict && f.verdict !== "FALSE POSITIVE" && activeId && (
+                  <button
+                    type="button"
+                    onClick={() => requestFindingPrefill(activeId, f.id)}
+                    className="inline-flex items-center gap-1 rounded-sm border border-sev-critical/40 bg-sev-critical/10 px-2 py-1 text-[10px] font-semibold text-sev-critical transition-all duration-150 ease-out hover:bg-sev-critical/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring active:scale-[0.97]"
+                    title="带 verdict 直达 Immunefi 模板,自动预填 severity/summary/PoC"
+                  >
+                    <Scale className="size-3" aria-hidden />
+                    Immunefi 报告
+                  </button>
+                )}
               </div>
             </li>
           ))}
