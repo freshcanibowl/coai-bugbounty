@@ -45,6 +45,13 @@ const IDLE_MODULES: ModuleState[] = Object.entries(MODULE_LABEL).map(([id, label
   detail: label,
 }));
 
+/** 从 scope 清单推导一个具体可解析的侦察目标(跳过 *.wildcard 条目) */
+function pickTargetScope(scopes: string[]): string {
+  return (
+    scopes.find((s) => !s.startsWith("*.") && !s.includes("*")) ?? scopes[0]
+  );
+}
+
 /** 只读入 accepted/hunting/reporting 阶段且已批准 scope 的程序 */
 function runnablePrograms(programs: BountyProgram[]): BountyProgram[] {
   return programs.filter((p) => p.scopes.length > 0);
@@ -62,13 +69,23 @@ export function PipelineSection() {
   const [banner, setBanner] = useState<string | null>(null);
   const abortRef = useRef<AbortController | null>(null);
   const runRef = useRef<ReconRun | null>(null);
+  const mountedRef = useRef(false);
 
   /* 首个可用程序自动选中 */
   useEffect(() => {
     if (!programId && eligible.length > 0) setProgramId(eligible[0].id);
   }, [eligible, programId]);
 
-  useEffect(() => () => abortRef.current?.abort(), []);
+  /* StrictMode 双挂载会触发卸载清理中止首个请求 — 仅在组件真正离开页面超过挂载周期时中止 */
+  useEffect(() => {
+    const t = setTimeout(() => {
+      mountedRef.current = true;
+    }, 0);
+    return () => {
+      clearTimeout(t);
+      if (mountedRef.current) abortRef.current?.abort();
+    };
+  }, []);
 
   const overall = Math.round(
     (modules.filter((m) => m.status === "done").length / modules.length) * 100,
@@ -76,7 +93,7 @@ export function PipelineSection() {
 
   async function startRecon() {
     if (!activeProgram || running) return;
-    const target = activeProgram.scopes[0];
+    const target = pickTargetScope(activeProgram.scopes);
     const run: ReconRun = {
       id: `R-${Date.now().toString(36)}`,
       domain: target,
@@ -122,7 +139,7 @@ export function PipelineSection() {
       while (!done) {
         const { value, done: d } = await reader.read();
         done = d;
-        buf += decoder.decode(value ?? { stream: true });
+        buf += decoder.decode(value ?? undefined, { stream: true });
         const lines = buf.split("\n");
         buf = lines.pop() ?? "";
         for (const line of lines) {
@@ -233,7 +250,10 @@ export function PipelineSection() {
 
       {activeProgram && (
         <p className="mb-3 text-[11px] text-muted">
-          目标: <span className="text-foreground">{activeProgram.scopes[0]}</span>
+          目标: <span className="text-foreground">{pickTargetScope(activeProgram.scopes)}</span>
+          <span className="mx-1 text-muted/70">
+            (首个非通配 scope;完整清单 {activeProgram.scopes.length} 条)
+          </span>
           <span className="mx-2">·</span>
           scope 校验: 后端白帽守卫仅允许 in-scope 域名
           <span className="mx-2">·</span>
