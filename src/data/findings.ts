@@ -177,10 +177,11 @@ export function mergeDerivedFindings(run: ReconRun, programId: string): number {
   const derived = deriveFindings(run);
   const existing = store[programId] ?? [];
   const seen = new Set(existing.map((f) => f.title));
-  let added = 0;
+  const today = new Date().toISOString().slice(0, 10);
+  const added: Finding[] = [];
   derived.forEach((d, i) => {
     if (seen.has(d.title)) return;
-    existing.push({
+    added.push({
       id: `F-${run.id}-${i + 1}`,
       title: d.title,
       asset: run.domain,
@@ -190,24 +191,26 @@ export function mergeDerivedFindings(run: ReconRun, programId: string): number {
       status: "new",
       evidence: d.evidence,
       remediation: d.remediation,
-      updatedAt: new Date().toISOString().slice(0, 10),
+      updatedAt: today,
     } as Finding);
-    added += 1;
   });
-  if (added > 0) {
-    store[programId] = existing;
+  if (added.length > 0) {
+    /* 新数组引用 — useSyncExternalStore 依赖引用变化触发重渲染 */
+    store[programId] = [...existing, ...added];
     persist();
     listeners.forEach((l) => l());
   }
-  return added;
+  return added.length;
 }
 
 export function setFindingStatus(programId: string, id: string, status: Finding["status"]) {
   const list = store[programId] ?? [];
   const idx = list.findIndex((f) => f.id === id);
   if (idx === -1) return;
-  list[idx] = { ...list[idx], status, updatedAt: new Date().toISOString().slice(0, 10) };
-  store[programId] = list;
+  /* 新数组引用 — useSyncExternalStore 依赖引用变化触发重渲染 */
+  store[programId] = list.map((f, i) =>
+    i === idx ? { ...f, status, updatedAt: new Date().toISOString().slice(0, 10) } : f,
+  );
   persist();
   listeners.forEach((l) => l());
 }
@@ -225,22 +228,29 @@ export function setFindingVerdict(
   const list = store[programId] ?? [];
   const idx = list.findIndex((f) => f.id === id);
   if (idx === -1) return;
+  const prev = list[idx];
   const nextStatus: Finding["status"] =
     verdict === "CONFIRMED" || verdict === "PARTIALLY CONFIRMED"
       ? "verified"
       : verdict === "FALSE POSITIVE"
         ? "false-positive"
         : "triaged";
-  list[idx] = {
-    ...list[idx],
-    verdict,
-    validatedAt: new Date().toISOString().slice(0, 10),
-    status: list[idx].status === "false-positive" && verdict !== "FALSE POSITIVE"
-      ? list[idx].status
-      : nextStatus,
-    updatedAt: new Date().toISOString().slice(0, 10),
-  };
-  store[programId] = list;
+  const today = new Date().toISOString().slice(0, 10);
+  /* 新数组引用 — useSyncExternalStore 依赖引用变化触发重渲染 */
+  store[programId] = list.map((f, i) =>
+    i === idx
+      ? {
+          ...f,
+          verdict,
+          validatedAt: today,
+          status:
+            prev.status === "false-positive" && verdict !== "FALSE POSITIVE"
+              ? prev.status
+              : nextStatus,
+          updatedAt: today,
+        }
+      : f,
+  );
   persist();
   listeners.forEach((l) => l());
 }

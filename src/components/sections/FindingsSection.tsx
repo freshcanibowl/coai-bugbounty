@@ -219,9 +219,9 @@ export function FindingsSection() {
                 )}
 
                 {/* finding-validation 结论:4 类 verdict,选中后写入 store 并联动状态 */}
-                <details className="group/verdict">
+                <details className="group/verdict relative">
                   <summary
-                    className={`inline-flex cursor-pointer list-none items-center gap-1 rounded-sm border px-2 py-1 text-[10px] font-semibold transition-all duration-150 ease-out focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring ${
+                    className={`inline-flex cursor-pointer list-none items-center gap-1 rounded-sm border px-2 py-1 text-[10px] font-semibold transition-all duration-150 ease-out focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden ${
                       f.verdict
                         ? "border-accent/40 bg-accent/10 text-accent"
                         : "border-sev-info/40 bg-sev-info/10 text-sev-info hover:bg-sev-info/20"
@@ -236,7 +236,11 @@ export function FindingsSection() {
                       <button
                         key={v}
                         type="button"
-                        onClick={() => setVerdict(f.id, v)}
+                        onClick={(e) => {
+                          setVerdict(f.id, v);
+                          /* 选择后收起菜单 */
+                          (e.currentTarget.closest("details") as HTMLDetailsElement | null)?.removeAttribute("open");
+                        }}
                         aria-pressed={f.verdict === v}
                         className={`rounded-sm border px-2 py-1 text-left font-mono text-[10px] font-semibold transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring ${cls} ${
                           f.verdict === v ? "ring-1 ring-ring" : ""

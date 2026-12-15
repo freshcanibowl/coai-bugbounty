@@ -69,21 +69,18 @@ export function PipelineSection() {
   const [banner, setBanner] = useState<string | null>(null);
   const abortRef = useRef<AbortController | null>(null);
   const runRef = useRef<ReconRun | null>(null);
-  const mountedRef = useRef(false);
 
   /* 首个可用程序自动选中 */
   useEffect(() => {
     if (!programId && eligible.length > 0) setProgramId(eligible[0].id);
   }, [eligible, programId]);
 
-  /* StrictMode 双挂载会触发卸载清理中止首个请求 — 仅在组件真正离开页面超过挂载周期时中止 */
+  /* StrictMode 双挂载:首次挂载立即卸载会误伤进行中的请求;挂载一帧后才启用中止清理 */
   useEffect(() => {
-    const t = setTimeout(() => {
-      mountedRef.current = true;
-    }, 0);
+    let settled = false;
+    requestAnimationFrame(() => (settled = true));
     return () => {
-      clearTimeout(t);
-      if (mountedRef.current) abortRef.current?.abort();
+      if (settled) abortRef.current?.abort();
     };
   }, []);
 
