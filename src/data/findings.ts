@@ -243,8 +243,9 @@ export function setFindingVerdict(
           ...f,
           verdict,
           validatedAt: today,
+          /* 曾被判误报的发现,只有正向 verdict 才重新打开;NOT REPRODUCIBLE 保持关闭 */
           status:
-            prev.status === "false-positive" && verdict !== "FALSE POSITIVE"
+            prev.status === "false-positive" && verdict === "NOT REPRODUCIBLE"
               ? prev.status
               : nextStatus,
           updatedAt: today,
