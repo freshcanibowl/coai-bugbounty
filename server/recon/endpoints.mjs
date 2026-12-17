@@ -3,12 +3,12 @@
 const MAX_FETCH = 120000; // bytes per asset — 只读头部片段足够提取路径
 const PATH_RE = /["'`](\/(?:api|v\d|rest|graphql|service)?\/?[a-zA-Z0-9_\-/.{}$]{3,80})["'`]/g;
 
-export async function run(host) {
+export async function run(host, origin) {
   const record = { module: "endpoints", ok: false, data: {}, error: null };
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 12000);
   try {
-    const res = await fetch(`https://${host}/`, {
+    const res = await fetch(`${origin || "https://" + host}/`, {
       signal: controller.signal,
       headers: { "user-agent": "CoAi-BBConsole/1.0 (passive recon; authorized)" },
     });

@@ -4,6 +4,17 @@ import http from "node:http";
 
 const users = { u1: { email: "a@test.local", name: "Alice" }, u2: { email: "b@test.local", name: "Bob" } };
 const s = http.createServer((req, res) => {
+  if (req.url === "/") {
+    // 模拟一个引用了 API 端点的首页（供端点发现模块提取）
+    res.writeHead(200, { "content-type": "text/html" });
+    res.end(`<html><body><script src="/app.js"></script><a href="/api/user/1">profile</a></body></html>`);
+    return;
+  }
+  if (req.url === "/app.js") {
+    res.writeHead(200, { "content-type": "text/javascript" });
+    res.end(`fetch("/api/user/{ID}"); fetch("/api/orders/{ORDER_ID}"); const admin="/api/admin/console";`);
+    return;
+  }
   const m = req.url.match(/\/api\/user\/(u\d)/);
   if (m) {
     res.writeHead(200, { "content-type": "application/json" });

@@ -16,7 +16,7 @@ async function fetchText(url) {
   }
 }
 
-export async function run(host) {
+export async function run(host, origin) {
   const record = { module: "wellknown", ok: false, data: {}, error: null };
   const [robots, securityTxt] = await Promise.all([
     fetchText(`https://${host}/robots.txt`),

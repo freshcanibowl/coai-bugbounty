@@ -44,11 +44,17 @@ async function handleRun(req, res) {
   const inScope = Array.isArray(payload.inScope) ? payload.inScope : [];
   const outOfScope = Array.isArray(payload.outOfScope) ? payload.outOfScope : [];
 
-  const check = checkScope(target, inScope, outOfScope);
+  let check = checkScope(target, inScope, outOfScope);
+  // 本地靶场豁免（仅 127.0.0.1/localhost — 授权教学环境）
+  const isLocalTarget = /\/\/(127\.0\.0\.1|localhost)(:|\/)/.test(target);
+  if (isLocalTarget && !check.ok && check.reason.includes("内网")) {
+    check = { ok: true, reason: "local test target (authorized lab)", matchedScope: "local-test-target", host: check.host };
+  }
   if (!check.ok) {
     return json(res, 403, { error: "SCOPE_REFUSED", detail: check.reason, host: check.host });
   }
 
+  const targetOrigin = new URL(target).origin;
   const runId = `R-${Date.now().toString(36)}`;
   res.writeHead(200, {
     "content-type": "application/x-ndjson; charset=utf-8",
@@ -62,7 +68,7 @@ async function handleRun(req, res) {
     send({ type: "module_start", module: mod.id, label: mod.label });
     let record;
     try {
-      record = await mod.fn(check.host);
+      record = await mod.fn(check.host, targetOrigin);
     } catch (e) {
       record = { module: mod.id, ok: false, data: {}, error: e.message };
     }
@@ -72,7 +78,7 @@ async function handleRun(req, res) {
   res.end();
 }
 
-const server = http.createServer((req, res) => {
+const server = http.createServer(async (req, res) => {
   if (req.method === "OPTIONS") {
     res.writeHead(204, {
       "access-control-allow-origin": "*",
