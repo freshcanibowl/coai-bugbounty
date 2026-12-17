@@ -23,6 +23,18 @@ import { Card, SectionTitle, StatusDot, ProgressBar } from "../ui";
 
 const RECON_BASE = "http://127.0.0.1:8799";
 
+interface Hypothesis {
+  id: string;
+  type: string;
+  cwe: string;
+  confidence: string;
+  title: string;
+  endpoint: string;
+  minVerification: string;
+  criteria: string;
+  note?: string;
+}
+
 const MODULE_LABEL: Record<string, string> = {
   dns: "DNS 记录",
   http: "HTTP 响应头",
@@ -69,6 +81,36 @@ export function PipelineSection() {
   const [banner, setBanner] = useState<string | null>(null);
   const abortRef = useRef<AbortController | null>(null);
   const runRef = useRef<ReconRun | null>(null);
+
+  /* ── Hunter: AI 候选假设状态 ── */
+  const [hypotheses, setHypotheses] = useState<Hypothesis[]>([]);
+  const [hypothesisSummary, setHypothesisSummary] = useState<{ totalHypotheses: number; byType: Record<string, number> } | null>(null);
+  const [constrainedPrompt, setConstrainedPrompt] = useState("");
+  const [hypLoading, setHypLoading] = useState(false);
+  const [hypError, setHypError] = useState<string | null>(null);
+
+  async function generateHypotheses() {
+    if (!lastRun || hypLoading) return;
+    setHypLoading(true);
+    setHypError(null);
+    try {
+      const res = await fetch(`${RECON_BASE}/api/hunter/hypotheses`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ records: lastRun.records, target: lastRun.domain }),
+      });
+      const body = await res.json();
+      if (!res.ok) throw new Error(body.error || `HTTP ${res.status}`);
+      setHypotheses(body.hypotheses || []);
+      setHypothesisSummary(body.summary || null);
+      setConstrainedPrompt(body.constrainedPrompt || "");
+      pushLog(`hunter: ${body.summary?.totalHypotheses ?? 0} 条候选假设已生成`, "agent");
+    } catch (e) {
+      setHypError((e as Error).message);
+    } finally {
+      setHypLoading(false);
+    }
+  }
 
   /* 首个可用程序自动选中 */
   useEffect(() => {
@@ -301,6 +343,65 @@ export function PipelineSection() {
           </li>
         ))}
       </ul>
+
+      {/* ── Hunter: AI 候选假设 ─────────────────────────────── */}
+      {lastRun && !running && (
+        <div className="mt-4 border-t border-border pt-3">
+          <div className="flex items-center gap-2">
+            <span className="text-[11px] font-semibold uppercase tracking-widest text-primary">
+              Hunter · AI 候选假设
+            </span>
+            <button
+              type="button"
+              onClick={generateHypotheses}
+              disabled={hypLoading || !lastRun.records.length}
+              className="ml-auto rounded-md border border-primary/50 bg-primary/10 px-2.5 py-1 text-[11px] font-semibold text-primary transition-all duration-150 hover:bg-primary/20 disabled:opacity-40"
+            >
+              {hypLoading ? "分析中…" : "从侦察结果生成"}
+            </button>
+          </div>
+
+          {hypError && (
+            <p role="alert" className="mt-2 rounded-sm border border-destructive/40 bg-destructive/10 px-2 py-1 text-[10px] text-destructive">
+              {hypError}
+            </p>
+          )}
+
+          {hypotheses.length > 0 && (
+            <>
+              <p className="mt-2 text-[10px] text-muted">
+                共 {hypothesisSummary?.totalHypotheses ?? hypotheses.length} 条 ·{" "}
+                {JSON.stringify(hypothesisSummary?.byType ?? {})} · AI 只生成假设不生成结论
+              </p>
+              <ul className="mt-2 space-y-2">
+                {hypotheses.map((h) => (
+                  <li key={h.id} className="rounded-md border border-border bg-surface-2/40 p-2">
+                    <div className="flex flex-wrap items-baseline gap-x-2">
+                      <span className="text-[11px] font-semibold text-foreground">{h.title}</span>
+                      <span className="ml-auto shrink-0 rounded-sm border border-sev-info/40 bg-sev-info/10 px-1.5 py-0.5 text-[9px] font-semibold text-sev-info">
+                        {h.confidence}
+                      </span>
+                    </div>
+                    <p className="mt-1 truncate text-[10px] text-muted">端点: {h.endpoint} · {h.cwe}</p>
+                    <p className="mt-1 text-[10px] leading-relaxed text-muted">
+                      验证: {h.minVerification}
+                    </p>
+                    <p className="mt-0.5 text-[10px] leading-relaxed text-muted/80">判定: {h.criteria}</p>
+                  </li>
+                ))}
+              </ul>
+              <details className="mt-2 rounded-md border border-border">
+                <summary className="cursor-pointer px-2 py-1.5 text-[10px] font-semibold text-primary">
+                  约束版 AI 提示词（复制到 LLM 深度分析）
+                </summary>
+                <pre className="max-h-40 overflow-auto whitespace-pre-wrap break-words bg-black/50 p-2 font-mono text-[10px] text-foreground/80">
+                  {constrainedPrompt}
+                </pre>
+              </details>
+            </>
+          )}
+        </div>
+      )}
     </Card>
   );
 }
