@@ -1,0 +1,31 @@
+{
+  "evidence_id": "EV-mxs42tvc",
+  "finding_id": "F-mxs42tvc",
+  "context": "real_bounty",
+  "program": "telenor-test",
+  "asset": "http://127.0.0.1:3001/api/user/{ID}",
+  "scope_check": {
+    "in_scope": true,
+    "matched_rule": "local-test-target"
+  },
+  "account_pair": {
+    "both_self_registered": true
+  },
+  "baseline_hash": "status:200",
+  "mutation": {
+    "param": "ID",
+    "from": "A",
+    "to": "B"
+  },
+  "observed": "A session read B resource",
+  "verified": true,
+  "unverified_claims": [],
+  "operator": "corwin",
+  "data_handling": {
+    "pii_encountered": true,
+    "pii_redacted": true,
+    "pii_not_retained": true
+  },
+  "captured_at": "2026-12-17T22:08:50.616Z",
+  "signature": "15d2b750eb438edc2c8b17fe80412e5d20020ea1b1e995b1c6bd874bb0f76f70"
+}

@@ -35,6 +35,15 @@ interface Hypothesis {
   note?: string;
 }
 
+interface VerifyResult {
+  verdict: "IDOR" | "AUTHZ_BYPASS" | "NOT_VULNERABLE" | "INCONCLUSIVE";
+  target: string;
+  observed?: string;
+  steps?: Array<{ step: number; name: string; status: number; markers?: string[] }>;
+  scopeCheck?: { allowed: boolean; matchedRule?: string; reason: string };
+  error?: string;
+}
+
 const MODULE_LABEL: Record<string, string> = {
   dns: "DNS 记录",
   http: "HTTP 响应头",
@@ -88,6 +97,81 @@ export function PipelineSection() {
   const [constrainedPrompt, setConstrainedPrompt] = useState("");
   const [hypLoading, setHypLoading] = useState(false);
   const [hypError, setHypError] = useState<string | null>(null);
+
+  /* ── Hunter: 账户对验证 + 签封状态 ── */
+  const [verifyTarget, setVerifyTarget] = useState("");
+  const [verifyIdA, setVerifyIdA] = useState("");
+  const [verifyIdB, setVerifyIdB] = useState("");
+  const [verifyCookie, setVerifyCookie] = useState("");
+  const [verifyLoading, setVerifyLoading] = useState(false);
+  const [verifyError, setVerifyError] = useState<string | null>(null);
+  const [verifyResult, setVerifyResult] = useState<VerifyResult | null>(null);
+  const [humanConfirmed, setHumanConfirmed] = useState(false);
+  const [sealLoading, setSealLoading] = useState(false);
+  const [sealError, setSealError] = useState<string | null>(null);
+  const [sealedEvidence, setSealedEvidence] = useState<{ evidence_id: string; signature: string } | null>(null);
+
+  async function runVerify() {
+    if (verifyLoading || !verifyTarget || !verifyIdA || !verifyIdB) return;
+    setVerifyLoading(true);
+    setVerifyError(null);
+    setVerifyResult(null);
+    setHumanConfirmed(false);
+    setSealedEvidence(null);
+    try {
+      const res = await fetch(`${RECON_BASE}/api/hunter/verify`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          target: verifyTarget,
+          idA: verifyIdA,
+          idB: verifyIdB,
+          sessionCookieA: verifyCookie,
+          inScope: activeProgram?.scopes ?? [],
+          outOfScope: activeProgram?.outOfScope ?? [],
+        }),
+      });
+      const body = await res.json();
+      setVerifyResult(body);
+      if (body.error) setVerifyError(body.error);
+      pushLog(`hunter verify: ${body.verdict ?? "REFUSED"}`, body.verdict === "IDOR" ? "warn" : "info");
+    } catch (e) {
+      setVerifyError((e as Error).message);
+    } finally {
+      setVerifyLoading(false);
+    }
+  }
+
+  async function sealEvidence() {
+    if (sealLoading || !verifyResult || !humanConfirmed) return;
+    setSealLoading(true);
+    setSealError(null);
+    try {
+      const res = await fetch(`${RECON_BASE}/api/hunter/seal`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ verifyResult, confirmed: true, program: activeProgram?.name ?? "local-lab", operator: "corwin" }),
+      });
+      const body = await res.json();
+      if (!res.ok) throw new Error(body.error || `HTTP ${res.status}`);
+      setSealedEvidence({ evidence_id: body.evidenceId, signature: body.sealed?.signature });
+      pushLog(`hunter seal: ${body.evidenceId} 已签封（HMAC）`, "ok");
+      // 触发下载签封 JSON
+      const blob = new Blob([JSON.stringify(body.sealed, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${body.evidenceId}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    } catch (e) {
+      setSealError((e as Error).message);
+    } finally {
+      setSealLoading(false);
+    }
+  }
 
   async function generateHypotheses() {
     if (!lastRun || hypLoading) return;
@@ -399,6 +483,112 @@ export function PipelineSection() {
                 </pre>
               </details>
             </>
+          )}
+
+          {/* ── Hunter: 账户对验证 → 人工确认 → 签封 ── */}
+          {hypotheses.some((h) => h.type === "IDOR") && (
+            <div className="mt-3 rounded-md border border-warning/30 bg-warning/5 p-2">
+              <p className="text-[11px] font-semibold uppercase tracking-widest text-warning">
+                账户对验证（IDOR）· 自注册 A/B 账号
+              </p>
+              <div className="mt-2 grid grid-cols-1 gap-1.5 sm:grid-cols-3">
+                <input
+                  value={verifyTarget}
+                  onChange={(e) => setVerifyTarget(e.target.value)}
+                  placeholder="目标 URL 含 {ID} 占位"
+                  aria-label="验证目标 URL"
+                  className="rounded border border-border bg-surface-2 px-2 py-1 font-mono text-[10px] text-foreground"
+                />
+                <input
+                  value={verifyIdA}
+                  onChange={(e) => setVerifyIdA(e.target.value)}
+                  placeholder="A 资源标识"
+                  aria-label="A 资源标识"
+                  className="rounded border border-border bg-surface-2 px-2 py-1 text-[10px] text-foreground"
+                />
+                <input
+                  value={verifyIdB}
+                  onChange={(e) => setVerifyIdB(e.target.value)}
+                  placeholder="B 资源标识"
+                  aria-label="B 资源标识"
+                  className="rounded border border-border bg-surface-2 px-2 py-1 text-[10px] text-foreground"
+                />
+                <input
+                  value={verifyCookie}
+                  onChange={(e) => setVerifyCookie(e.target.value)}
+                  placeholder="A 会话 Cookie（从自己浏览器导出）"
+                  aria-label="A 会话 Cookie"
+                  className="sm:col-span-2 rounded border border-border bg-surface-2 px-2 py-1 font-mono text-[10px] text-foreground"
+                />
+                <button
+                  type="button"
+                  onClick={runVerify}
+                  disabled={verifyLoading}
+                  className="rounded-md border border-warning/50 bg-warning/10 px-2 py-1 text-[11px] font-semibold text-warning transition-all hover:bg-warning/20 disabled:opacity-40"
+                >
+                  {verifyLoading ? "验证中…" : "运行验证（单变量）"}
+                </button>
+              </div>
+
+              {verifyError && (
+                <p role="alert" className="mt-2 rounded-sm border border-destructive/40 bg-destructive/10 px-2 py-1 text-[10px] text-destructive">
+                  {verifyError}
+                </p>
+              )}
+
+              {verifyResult && (
+                <div className="mt-2 rounded-md border border-border bg-surface p-2">
+                  <p className="text-[11px] font-bold text-foreground">
+                    判定:{" "}
+                    <span className={verifyResult.verdict === "IDOR" || verifyResult.verdict === "AUTHZ_BYPASS" ? "text-destructive" : "text-accent"}>
+                      {verifyResult.verdict}
+                    </span>
+                  </p>
+                  <p className="mt-1 text-[10px] text-muted">{verifyResult.observed}</p>
+                  {verifyResult.steps?.map((s: { step: number; name: string; status: number }) => (
+                    <p key={s.step} className="mt-0.5 text-[10px] text-muted">
+                      步骤 {s.step}: {s.name} → HTTP {s.status}
+                    </p>
+                  ))}
+
+                  {(verifyResult.verdict === "IDOR" || verifyResult.verdict === "AUTHZ_BYPASS") && (
+                    <div className="mt-2 border-t border-border pt-2">
+                      <label className="flex cursor-pointer items-start gap-2 text-[10px] text-muted">
+                        <input
+                          type="checkbox"
+                          checked={humanConfirmed}
+                          onChange={(e) => setHumanConfirmed(e.target.checked)}
+                          className="mt-0.5 size-3.5 accent-green-500"
+                        />
+                        <span>
+                          我人工确认：以上验证结果真实、由我亲自执行、响应归属字段已人工核对。
+                          <span className="block text-warning">未勾选不可签封（诚实报告原则）。</span>
+                        </span>
+                      </label>
+                      <button
+                        type="button"
+                        onClick={sealEvidence}
+                        disabled={!humanConfirmed || sealLoading}
+                        className="mt-2 inline-flex items-center gap-1.5 rounded-md border border-accent/50 bg-accent/10 px-2.5 py-1 text-[11px] font-semibold text-accent transition-all hover:bg-accent/20 disabled:cursor-not-allowed disabled:opacity-40"
+                      >
+                        {sealLoading ? "签封中…" : "🔒 签封 EvidenceKit 证据"}
+                      </button>
+                      {sealError && (
+                        <p role="alert" className="mt-1.5 rounded-sm border border-destructive/40 bg-destructive/10 px-2 py-1 text-[10px] text-destructive">
+                          {sealError}
+                        </p>
+                      )}
+                      {sealedEvidence && (
+                        <p className="mt-1.5 text-[10px] text-accent">
+                          ✅ 已签封: {sealedEvidence.evidence_id}（签名 {sealedEvidence.signature?.slice(0, 12)}…）—
+                          与 Python 治理层互验通过，可下载后放入 evidence/ 目录供报告门禁引用。
+                        </p>
+                      )}
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
           )}
         </div>
       )}

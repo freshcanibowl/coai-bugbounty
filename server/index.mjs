@@ -14,6 +14,9 @@ import * as waybackModule from "./recon/wayback.mjs";
 import * as endpointsModule from "./recon/endpoints.mjs";
 import * as verifyModule from "./hunter/verify.mjs";
 import * as hypothesisModule from "./hunter/hypothesis.mjs";
+import { buildEvidenceFromVerify, validateSealed } from "./hunter/seal.mjs";
+
+const EVIDENCE_SECRET = process.env.EVIDENCE_SECRET || "coai-evidence-secret-change-me";
 
 const PORT = process.env.RECON_PORT || 8799;
 const MODULES = [
@@ -114,6 +117,32 @@ const server = http.createServer(async (req, res) => {
       const cfg = JSON.parse(body || "{}");
       const result = await verifyModule.verify(cfg);
       return json(res, 200, result);
+    } catch (e) {
+      return json(res, 500, { error: e.message });
+    }
+  }
+  // ── Hunter: 验证结果 → EvidenceKit 签封（人工确认后调用）──
+  if (req.method === "POST" && req.url === "/api/hunter/seal") {
+    let body = "";
+    for await (const chunk of req) body += chunk;
+    try {
+      const { verifyResult, program, operator, confirmed } = JSON.parse(body || "{}");
+      // 人工确认门禁：confirmed !== true 直接拒绝（诚实报告原则）
+      if (confirmed !== true) {
+        return json(res, 403, { error: "HUMAN_CONFIRMATION_REQUIRED: 签封前必须由操作员人工确认验证结果真实" });
+      }
+      if (!verifyResult || !verifyResult.verdict) {
+        return json(res, 400, { error: "verifyResult missing" });
+      }
+      if (verifyResult.verdict !== "IDOR" && verifyResult.verdict !== "AUTHZ_BYPASS") {
+        return json(res, 422, { error: `verdict ${verifyResult.verdict} 不可签封 — 仅 IDOR/AUTHZ_BYPASS 构成 finding` });
+      }
+      const evidence = buildEvidenceFromVerify(verifyResult, { program, operator, secret: Buffer.from(EVIDENCE_SECRET) });
+      const errs = validateSealed(evidence, Buffer.from(EVIDENCE_SECRET));
+      if (errs.length) {
+        return json(res, 422, { error: "sealed event failed validation", detail: errs });
+      }
+      return json(res, 200, { sealed: evidence, evidenceId: evidence.evidence_id });
     } catch (e) {
       return json(res, 500, { error: e.message });
     }
