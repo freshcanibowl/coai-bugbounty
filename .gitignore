@@ -31,3 +31,10 @@ dist-ssr
 # local deploy artifacts
 vercel-deploy.log
 tools/vercel-email.mjs
+
+*.key
+__pycache__/
+*.pyc
+server-live.log
+server-persistent.log
+evidence/

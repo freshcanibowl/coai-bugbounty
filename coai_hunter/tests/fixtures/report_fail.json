@@ -1,0 +1,27 @@
+{
+  "title": "Security issue on telenor.se",
+  "cwe": "CWE-693",
+  "scope": "admin-stage.tv.telenor.se",
+  "endpoint": "GET /",
+  "vulnerable_part": "",
+  "payload": "modified the id to a suitable value",
+  "environment": "",
+  "ip_used": "",
+  "test_accounts": "",
+  "steps_to_reproduce": [
+    "Open the page and modify the id to a suitable value etc."
+  ],
+  "evidence": [],
+  "impact": {
+    "verified": "",
+    "potential": "Could affect tens of thousands of users",
+    "unverified_claims": ["mass user phone leak"]
+  },
+  "severity_cvss": {
+    "version": "3.0",
+    "vector": "CVSS:3.0/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+    "score": 9.8,
+    "metric_justification": {}
+  },
+  "remediation": "加强访问控制"
+}

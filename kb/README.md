@@ -29,6 +29,7 @@
 23. [`llm2x-attacks.md`](llm2x-attacks.md) — LLM2X 攻击分类学(LLM 介导的传统漏洞)
 24. [`emerging-attack-surfaces.md`](emerging-attack-surfaces.md) — 防火墙误配置测量 + SANS 五大 + GenAI 提权实验
 25. [`hackerone-submission.md`](hackerone-submission.md) — HackerOne 提交六要素 + 严重度评估 + PoC 标准 + 提交后流程
+26. `[telenor-playbook.md](telenor-playbook.md)` — ⭐ 真实项目作战手册（合格/不合格矩阵 + 研究漏斗 + 失败分支）
 26. [`owasp-llm-top10.md`](owasp-llm-top10.md) — ⭐ OWASP LLM Top 10 2026 官方清单 + 事件数据验证
 27. [`api-basics-and-mobile.md`](api-basics-and-mobile.md) — API 概念地基 + iOS 应用测试路径
 28. [`password-reset-ato.md`](password-reset-ato.md) — 密码重置 ATO 清单(令牌操纵/Header 注入/邮件注入)

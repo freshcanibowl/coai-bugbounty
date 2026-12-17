@@ -1,0 +1,35 @@
+{
+  "title": "IDOR on *.profile.telenor.se through /api/profile/{id} via id parameter leads to cross-account profile data access",
+  "cwe": "CWE-639",
+  "scope": "*.profile.telenor.se",
+  "endpoint": "GET /api/profile/{id}",
+  "vulnerable_part": "id (path parameter)",
+  "payload": "id=A->B (account A session requesting account B's profile id)",
+  "environment": "Chromium 131 / curl 8.10 / 2026-12-17",
+  "ip_used": "203.0.113.10",
+  "test_accounts": "acctA@example.com, acctB@example.com",
+  "steps_to_reproduce": [
+    "Login as account A and copy the session cookie.",
+    "Send GET /api/profile/{B_ID} with that cookie and capture the response body.",
+    "Compare the response fields against account B's own profile view."
+  ],
+  "evidence": [
+    {"evidence_id": "EV-0001", "type": "request/response", "redacted": true}
+  ],
+  "impact": {
+    "verified": "Account A's session returned account B's email and address fields when requesting B's profile id.",
+    "potential": "",
+    "unverified_claims": []
+  },
+  "severity_cvss": {
+    "version": "3.1",
+    "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:N/A:N",
+    "score": 6.5,
+    "metric_justification": {
+      "AV": "Network reachable from the public internet on the profile subdomain.",
+      "PR": "Requires a low-privilege self-registered account (account A).",
+      "C": "Reproduced read of another account's email and address fields."
+    }
+  },
+  "remediation": "Add a server-side ownership check in the /api/profile/{id} handler comparing the requested id against the authenticated principal before returning profile fields."
+}

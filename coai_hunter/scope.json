@@ -1,0 +1,25 @@
+{
+  "program": "telenor-sweden-public-bug-bounty-program",
+  "source": "https://yeswehack.com/programs/telenor-sweden-public-bug-bounty-program",
+  "captured_at": "2026-12-17T00:00:00Z",
+  "reviewed_by": "corwin",
+  "_note": "示例结构 — 真实使用时逐条对照官方页面人工抄录并记录 captured_at，不写抓取脚本",
+  "allow": [
+    "telenor.se",
+    "*.telenor.se",
+    "vimla.se",
+    "*.vimla.se",
+    "ownit.se",
+    "*.ownit.se",
+    "bredbandsbolaget.se",
+    "*.bredbandsbolaget.se"
+  ],
+  "exclude": [
+    "careers.telenor.se",
+    "*.stream.telenor.se",
+    "*.tv.telenor.se",
+    "*.cust.telenor.se",
+    "admin-stage.tv.telenor.se",
+    "*.ownit.nu"
+  ]
+}

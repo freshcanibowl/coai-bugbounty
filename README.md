@@ -27,8 +27,9 @@ npm run recon    # 侦察后端 (127.0.0.1:8799) — 终端 2
 ## 目录
 ```
 server/          被动侦察后端 + scope guard（server/scope-guard.mjs）
+coai_hunter/     Python 治理层：scope 判定 / 证据签封 / 报告硬门禁 / 五维评分（真实 bounty 校准）
 src/data/        programs（研究池）/ findings（发现队列）/ ywh-report（报告生成+预检）
-kb/              白帽知识库（32 篇：双平台提交规范、14 类漏洞 gotchas、AI 面、方法论）
+kb/              白帽知识库（33 篇：双平台提交规范、14 类 gotchas、AI 面、真实项目作战手册）
 skills/          可安装技能包（bounty-recon / recon / vuln-report-writing）
 devpost/         规划文档（scope → prd → spec → checklist）
 tools/           PDF 知识库摄取工具 + 隐私审计脚本
