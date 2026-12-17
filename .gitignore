@@ -38,3 +38,4 @@ __pycache__/
 server-live.log
 server-persistent.log
 evidence/
+server-run.log

@@ -11,6 +11,9 @@ import * as tlsModule from "./recon/tls.mjs";
 import * as robotsModule from "./recon/robots.mjs";
 import * as crtshModule from "./recon/crtsh.mjs";
 import * as waybackModule from "./recon/wayback.mjs";
+import * as endpointsModule from "./recon/endpoints.mjs";
+import * as verifyModule from "./hunter/verify.mjs";
+import * as hypothesisModule from "./hunter/hypothesis.mjs";
 
 const PORT = process.env.RECON_PORT || 8799;
 const MODULES = [
@@ -20,6 +23,7 @@ const MODULES = [
   { id: "wellknown", label: "robots/security.txt", fn: robotsModule.run },
   { id: "crtsh", label: "证书透明度 (crt.sh)", fn: crtshModule.run },
   { id: "wayback", label: "Wayback 历史", fn: waybackModule.run },
+  { id: "endpoints", label: "被动端点发现", fn: endpointsModule.run },
 ];
 
 function json(res, code, body) {
@@ -82,6 +86,31 @@ const server = http.createServer((req, res) => {
   }
   if (req.method === "POST" && req.url === "/api/recon/run") {
     return handleRun(req, res).catch((e) => json(res, 500, { error: e.message }));
+  }
+  // ── Hunter: AI 候选假设生成 ──
+  if (req.method === "POST" && req.url === "/api/hunter/hypotheses") {
+    let body = "";
+    for await (const chunk of req) body += chunk;
+    try {
+      const { records, target } = JSON.parse(body || "{}");
+      if (!Array.isArray(records)) return json(res, 400, { error: "records must be an array" });
+      const result = hypothesisModule.generateHypotheses(records);
+      return json(res, 200, { ...result, constrainedPrompt: hypothesisModule.buildConstrainedPrompt(result.hypotheses, target || "target") });
+    } catch (e) {
+      return json(res, 500, { error: e.message });
+    }
+  }
+  // ── Hunter: 单变量验证（人工逐条确认后调用,服务端再过一次 scope guard）──
+  if (req.method === "POST" && req.url === "/api/hunter/verify") {
+    let body = "";
+    for await (const chunk of req) body += chunk;
+    try {
+      const cfg = JSON.parse(body || "{}");
+      const result = await verifyModule.verify(cfg);
+      return json(res, 200, result);
+    } catch (e) {
+      return json(res, 500, { error: e.message });
+    }
   }
   json(res, 404, { error: "not found" });
 });
