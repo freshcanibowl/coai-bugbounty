@@ -283,6 +283,28 @@ critical 9.0+(鉴权绕过/RCE/大规模数据暴露) · high 7.0–8.9(敏感 I
 ## 4. 合规预签(全真才提交)
 无 PII / PoC 去敏 / 未改业务数据 / 凭证仅验证 / 泄露只描述不导出 / 全程在 scope 内走官方渠道。任何一项做不到 — 先修流程, 不造假报告。`,
   },
+  {
+    id: "bounty-first-bounty-playbook",
+    phase: 2,
+    name: "第一笔赏金路径",
+    en: "firstbounty",
+    risk: "green",
+    approvalRequired: false,
+    evidenceRequired: true,
+    description:
+      "授权优先的第一笔赏金 playbook：program 筛选与评分、披露审查、低风险测试计划、误报判定和报告收口。",
+    prompt: `# Bounty First-Bounty Playbook
+> 仅用于授权范围内的筛选、评估和方法论指导；不执行主动探测。
+
+1. 筛选 public、付费、scope 清晰且包含 Web/API 的 program；阅读 10–15 条最近披露，记录漏洞类型、严重度、赏金、响应速度和研究者构成。
+2. 六维各 1–5 分：攻击面、漏洞类型、研究者多样性、最近活动、响应速度、中等赏金。24–30 Tier 1，18–23 Tier 2，低于 18 Tier 3。
+3. 生成 shortlist.yaml、program_review.md 和 test_plan.md。测试计划只包含授权 scope 内的单变量、低风险验证和明确停止条件；不得生成批量扫描、凭据填充、DoS 或破坏性动作。
+4. 提交前必须稳定复现至少三次，确认不是当前身份本来就有权访问的数据，排除客户端/UI问题，核对 scope、政策和重复报告，并写清 Expected 与 Actual 的差异。
+5. 只有真实、去敏、在 scope 内的证据才能进入 report_draft.md；报告包含具体标题、摘要、精确步骤、Expected/Actual、Impact、最小 PoC 和修复建议。
+6. 关键闭环未完成时不切换 program；约 20–25 小时仍无可疑行为且闭环已完成时，记录证据后再切换并复用模板。
+
+安全边界：疑似漏洞立即停止自动化深入利用并请求人工复核；不夸大影响、不提交理论漏洞、不触碰真实资金或他人账户。`,
+  },
 ];
 
 /** 按 id / 英文别名 / 中文名(含模糊)匹配技能 */
